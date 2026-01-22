@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>파일 포맷 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #9B59B6; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #f3e5f5; border-left: 4px solid #9B59B6; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #7b1fa2; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #f3e5f5; padding: 2px 6px; border-radius: 4px; color: #7b1fa2; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 포맷 카드 */
+        .format-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .format-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            border: 3px solid #eee;
+            transition: all 0.3s;
+        }
+        .format-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+        .format-card.stl { border-color: #4caf50; }
+        .format-card.obj { border-color: #2196f3; }
+        .format-card.mf { border-color: #ff9800; }
+        .format-ext {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .format-card.stl .format-ext { color: #4caf50; }
+        .format-card.obj .format-ext { color: #2196f3; }
+        .format-card.mf .format-ext { color: #ff9800; }
+        .format-card h5 { margin-bottom: 8px; }
+        .format-card p { font-size: 0.85rem; color: #666; }
+
+        /* 비교 시각화 */
+        .format-compare {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .format-compare h4 { text-align: center; margin-bottom: 24px; }
+        .compare-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .compare-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .compare-label { width: 100px; font-size: 0.9rem; text-align: right; }
+        .compare-bar-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .compare-bar {
+            height: 20px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            padding-left: 8px;
+            font-size: 0.75rem;
+        }
+        .bar-stl { background: #4caf50; }
+        .bar-obj { background: #2196f3; }
+        .bar-mf { background: #ff9800; }
+
+        /* 사용 시나리오 */
+        .scenarios {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .scenario {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #eee;
+        }
+        .scenario h5 { color: #9B59B6; margin-bottom: 8px; }
+        .scenario .format-rec {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .summary-box { background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #f3e5f5; border-left: 4px solid #9B59B6; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #7b1fa2; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #9B59B6; color: #9B59B6; }
+
+        @media (max-width: 600px) {
+            .format-cards { grid-template-columns: 1fr; }
+            .scenarios { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 3</a><span>/</span><span style="color: #333;">토픽 03</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 3 · 토픽 03</span>
+            <h1>STL? OBJ? 3MF? 뭐가 다른 거야?</h1>
+            <p class="subtitle">3D 프린팅 파일 포맷 완전 정리</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 주요 파일 포맷</h2>
+            <div class="chat">
+                <div class="q">3D 파일 확장자가 왜 이렇게 많아?</div>
+                <div class="a">
+                    <p>각각 <span class="highlight">저장하는 정보가 달라</span>서 그래!</p>
+
+                    <div class="format-cards">
+                        <div class="format-card stl">
+                            <div class="format-ext">.STL</div>
+                            <h5>표준 포맷</h5>
+                            <p>가장 기본, 모양만 저장<br>대부분 호환</p>
+                        </div>
+                        <div class="format-card obj">
+                            <div class="format-ext">.OBJ</div>
+                            <h5>범용 포맷</h5>
+                            <p>모양 + 텍스처<br>색상 정보 포함</p>
+                        </div>
+                        <div class="format-card mf">
+                            <div class="format-ext">.3MF</div>
+                            <h5>최신 포맷</h5>
+                            <p>모든 정보 포함<br>출력 세팅까지!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 포맷별 특징 비교</h2>
+            <div class="chat">
+                <div class="q">뭐가 제일 좋아?</div>
+                <div class="a">
+                    <div class="format-compare">
+                        <h4>📊 포맷별 기능 비교</h4>
+                        <div class="compare-bars">
+                            <div class="compare-item">
+                                <span class="compare-label">호환성</span>
+                                <div class="compare-bar-group">
+                                    <div class="compare-bar bar-stl" style="width: 100%;">STL - 최고</div>
+                                    <div class="compare-bar bar-obj" style="width: 80%;">OBJ - 좋음</div>
+                                    <div class="compare-bar bar-mf" style="width: 60%;">3MF - 보통</div>
+                                </div>
+                            </div>
+                            <div class="compare-item">
+                                <span class="compare-label">정보량</span>
+                                <div class="compare-bar-group">
+                                    <div class="compare-bar bar-stl" style="width: 30%;">STL - 최소</div>
+                                    <div class="compare-bar bar-obj" style="width: 60%;">OBJ - 중간</div>
+                                    <div class="compare-bar bar-mf" style="width: 100%;">3MF - 최대</div>
+                                </div>
+                            </div>
+                            <div class="compare-item">
+                                <span class="compare-label">파일 크기</span>
+                                <div class="compare-bar-group">
+                                    <div class="compare-bar bar-stl" style="width: 80%;">STL - 큼</div>
+                                    <div class="compare-bar bar-obj" style="width: 60%;">OBJ - 중간</div>
+                                    <div class="compare-bar bar-mf" style="width: 30%;">3MF - 작음</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul>
+                        <li><strong>STL</strong>: 형태(삼각형 메쉬)만 저장. 색상, 재질 정보 없음</li>
+                        <li><strong>OBJ</strong>: 형태 + 텍스처/색상 정보 포함</li>
+                        <li><strong>3MF</strong>: 모든 것 + 슬라이서 세팅까지 저장 가능</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 언제 뭘 써?</h2>
+            <div class="chat">
+                <div class="q">상황별로 어떤 포맷을 써야 해?</div>
+                <div class="a">
+                    <div class="scenarios">
+                        <div class="scenario">
+                            <h5>📥 다운로드해서 출력할 때</h5>
+                            <p>대부분 STL로 제공됨. 그냥 받아서 슬라이서에 넣으면 끝!</p>
+                            <span class="format-rec">STL 사용</span>
+                        </div>
+                        <div class="scenario">
+                            <h5>🎨 멀티컬러 출력할 때</h5>
+                            <p>색상 정보가 필요하면 OBJ나 3MF 사용</p>
+                            <span class="format-rec">OBJ / 3MF</span>
+                        </div>
+                        <div class="scenario">
+                            <h5">🔧 세팅 공유할 때</h5>
+                            <p>출력 세팅까지 공유하고 싶으면 3MF</p>
+                            <span class="format-rec">3MF 최고</span>
+                        </div>
+                        <div class="scenario">
+                            <h5>📤 다른 프로그램으로 보낼 때</h5>
+                            <p>호환성이 중요하면 STL이 가장 안전</p>
+                            <span class="format-rec">STL 추천</span>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 입문자 결론</h4>
+                        <p><strong>STL만 알면 충분해!</strong> 99%의 상황에서 STL 파일을 쓰게 될 거야.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>STL</strong>: 표준, 형태만, 호환성 최고 (99% 사용)</li>
+                <li><strong>OBJ</strong>: 형태 + 색상/텍스처</li>
+                <li><strong>3MF</strong>: 모든 정보 + 세팅 (최신)</li>
+                <li>입문자는 <strong>STL만 알면 충분!</strong></li>
+                <li>3MF는 Bambu, Prusa 등 최신 슬라이서에서 지원</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>파일은 알겠는데, 직접 만들고 싶어!<br><strong>"Tinkercad? 그게 뭔데 쉽다고?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic02/">← 이전: 무료 모델 사이트</a>
+            <a href="../topic04/">다음: Tinkercad 입문 →</a>
+        </nav>
+    </div>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>개봉기 & 초기 설정 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #DDA0DD; color: #333; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fdf4fd; border-left: 4px solid #DDA0DD; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #8b5a8b; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #fdf4fd; padding: 2px 6px; border-radius: 4px; color: #8b5a8b; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 개봉 박스 시각화 */
+        .unbox-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+            text-align: center;
+        }
+        .unbox-visual h4 { margin-bottom: 20px; }
+        .box-animation {
+            width: 120px;
+            height: 100px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+        .box-body {
+            width: 100%;
+            height: 80px;
+            background: #8B4513;
+            border-radius: 4px;
+            position: absolute;
+            bottom: 0;
+        }
+        .box-lid {
+            width: 120px;
+            height: 20px;
+            background: #A0522D;
+            border-radius: 4px 4px 0 0;
+            position: absolute;
+            top: 0;
+            transform-origin: left center;
+            animation: openLid 2s ease-in-out infinite;
+        }
+        @keyframes openLid {
+            0%, 100% { transform: rotateX(0deg); }
+            50% { transform: rotateX(-60deg) translateY(-20px); }
+        }
+        .sparkles {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            animation: sparkle 2s ease-in-out infinite;
+        }
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: translateX(-50%) translateY(0); }
+            50% { opacity: 1; transform: translateX(-50%) translateY(-10px); }
+        }
+
+        /* 체크리스트 */
+        .checklist {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .checklist h4 { margin-bottom: 16px; }
+        .checklist-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .check-item .check {
+            width: 24px;
+            height: 24px;
+            background: #DDA0DD;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+        }
+
+        /* 단계 가이드 */
+        .steps-guide {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .step-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid #eee;
+            text-align: center;
+        }
+        .step-card .num {
+            width: 40px;
+            height: 40px;
+            background: #DDA0DD;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin: 0 auto 12px;
+        }
+        .step-card h5 { margin-bottom: 8px; }
+        .step-card p { font-size: 0.85rem; color: #666; }
+
+        .summary-box { background: linear-gradient(135deg, #DDA0DD 0%, #ba8fba 100%); color: #333; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #fdf4fd; border-left: 4px solid #DDA0DD; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #8b5a8b; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #DDA0DD; color: #8b5a8b; }
+
+        @media (max-width: 600px) {
+            .steps-guide { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 6</a><span>/</span><span style="color: #333;">토픽 01</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 6 · 토픽 01</span>
+            <h1>박스 열었다! 뭐부터 해야 해?</h1>
+            <p class="subtitle">개봉기 & 초기 설정</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 설레는 개봉!</h2>
+            <div class="chat">
+                <div class="q">3D 프린터 도착! 뭐부터 해?</div>
+                <div class="a">
+                    <div class="unbox-visual">
+                        <h4>📦 개봉의 순간!</h4>
+                        <div class="box-animation">
+                            <div class="sparkles">✨</div>
+                            <div class="box-lid"></div>
+                            <div class="box-body"></div>
+                        </div>
+                        <p>천천히, 차근차근!</p>
+                    </div>
+
+                    <p><span class="highlight">급하게 조립하지 마!</span><br>
+                    먼저 구성품이 다 있는지 확인하는 게 중요해.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 구성품 확인</h2>
+            <div class="chat">
+                <div class="q">뭐가 들어있어야 해?</div>
+                <div class="a">
+                    <div class="checklist">
+                        <h4>📋 일반적인 구성품</h4>
+                        <div class="checklist-items">
+                            <div class="check-item">
+                                <div class="check">✓</div>
+                                <span><strong>프린터 본체</strong> - 프레임 조립 또는 완성품</span>
+                            </div>
+                            <div class="check-item">
+                                <div class="check">✓</div>
+                                <span><strong>전원 케이블</strong> - 나라별 플러그 확인</span>
+                            </div>
+                            <div class="check-item">
+                                <div class="check">✓</div>
+                                <span><strong>공구 세트</strong> - 육각렌치, 드라이버 등</span>
+                            </div>
+                            <div class="check-item">
+                                <div class="check">✓</div>
+                                <span><strong>SD 카드 / USB</strong> - 테스트 파일 포함</span>
+                            </div>
+                            <div class="check-item">
+                                <div class="check">✓</div>
+                                <span><strong>샘플 필라멘트</strong> - 보통 짧은 롤</span>
+                            </div>
+                            <div class="check-item">
+                                <div class="check">✓</div>
+                                <span><strong>설명서</strong> - 조립/설정 가이드</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>⚠️ 주의</h4>
+                        <p>부품이 빠졌거나 파손된 게 있으면<br>
+                        <strong>즉시 판매처에 연락!</strong> 사진 찍어두기.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 초기 설정 순서</h2>
+            <div class="chat">
+                <div class="q">조립 끝나면 뭐 해?</div>
+                <div class="a">
+                    <div class="steps-guide">
+                        <div class="step-card">
+                            <div class="num">1</div>
+                            <h5>전원 연결</h5>
+                            <p>전압 확인 (110V/220V)<br>안정적인 콘센트 사용</p>
+                        </div>
+                        <div class="step-card">
+                            <div class="num">2</div>
+                            <h5>펌웨어 확인</h5>
+                            <p>최신 버전 업데이트<br>(선택사항)</p>
+                        </div>
+                        <div class="step-card">
+                            <div class="num">3</div>
+                            <h5>베드 레벨링</h5>
+                            <p>가장 중요한 단계!<br>다음 토픽에서 배워요</p>
+                        </div>
+                        <div class="step-card">
+                            <div class="num">4</div>
+                            <h5>필라멘트 로딩</h5>
+                            <p>재료 장착하기<br>토픽 04에서 배워요</p>
+                        </div>
+                    </div>
+
+                    <p><span class="key-point">베드 레벨링이 90%</span>라고 해도 과언이 아냐!<br>
+                    이게 안 맞으면 아무것도 안 돼.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 설치 장소</h2>
+            <div class="chat">
+                <div class="q">아무데나 놓으면 안 돼?</div>
+                <div class="a">
+                    <ul>
+                        <li><strong>평평한 곳</strong>: 흔들리면 출력물도 흔들림</li>
+                        <li><strong>통풍 좋은 곳</strong>: 냄새, 미세 입자 배출</li>
+                        <li><strong>먼지 적은 곳</strong>: 노즐 막힘 방지</li>
+                        <li><strong>일정한 온도</strong>: 급격한 온도 변화 피하기</li>
+                    </ul>
+
+                    <div class="insight-box">
+                        <h4>💡 팁</h4>
+                        <p>창문 바로 옆은 피해!<br>
+                        <strong>바람 = 온도 변화 = 수축/뒤틀림</strong></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>구성품 확인</strong>부터! 빠진 거 있으면 연락</li>
+                <li><strong>조립 설명서</strong> 따라 차근차근</li>
+                <li><strong>베드 레벨링</strong>이 제일 중요!</li>
+                <li><strong>설치 장소</strong>: 평평, 통풍, 일정 온도</li>
+                <li>급하게 하면 <strong>고장/실패</strong> 확률 UP</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>베드 레벨링이 뭐길래 이렇게 중요해?<br><strong>"수평 맞추기의 원리"</strong>를 알아보자!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../../section5/topic10/">← 이전: 파일 전송</a>
+            <a href="../topic02/">다음: 베드 레벨링 →</a>
+        </nav>
+    </div>
+</body>
+</html>

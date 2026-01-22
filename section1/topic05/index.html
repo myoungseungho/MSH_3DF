@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>프린터가 이동 명령을 받는다고? - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #FF6B6B; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fff3e0; border-left: 4px solid #ff9800; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #e65100; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #e3f2fd; padding: 2px 6px; border-radius: 4px; color: #1565c0; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+        .red { color: #e53935; font-weight: 600; }
+
+        /* 코드 블록 */
+        .code-block {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+        .code-block pre {
+            color: #d4d4d4;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            line-height: 1.8;
+            margin: 0;
+        }
+        .code-block .comment { color: #6a9955; }
+        .code-block .command { color: #569cd6; }
+        .code-block .number { color: #b5cea8; }
+
+        /* G-code 시뮬레이터 */
+        .gcode-simulator {
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        .gcode-simulator h4 { color: white; text-align: center; margin-bottom: 20px; }
+        .sim-grid {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            height: 300px;
+            margin: 0 auto;
+            background:
+                linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+        }
+        .nozzle-dot {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ff6b6b;
+            animation: moveNozzle 4s ease-in-out infinite;
+        }
+        @keyframes moveNozzle {
+            0% { left: 10%; top: 80%; }
+            25% { left: 80%; top: 80%; }
+            50% { left: 80%; top: 20%; }
+            75% { left: 10%; top: 20%; }
+            100% { left: 10%; top: 80%; }
+        }
+        .path-line {
+            position: absolute;
+            background: rgba(102, 126, 234, 0.5);
+            height: 3px;
+        }
+        .path-h1 { width: 70%; left: 10%; top: 80%; }
+        .path-v1 { width: 3px; height: 60%; right: 20%; top: 20%; }
+        .path-h2 { width: 70%; left: 10%; top: 20%; }
+        .path-v2 { width: 3px; height: 60%; left: 10%; top: 20%; }
+        .sim-labels {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            color: white;
+            font-size: 0.85rem;
+        }
+
+        /* 명령어 카드 */
+        .command-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .command-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #eee;
+            transition: all 0.3s;
+        }
+        .command-card:hover {
+            border-color: #667eea;
+            transform: translateY(-4px);
+        }
+        .command-card .cmd {
+            font-family: 'Consolas', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        .command-card .desc {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .summary-box { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #2e7d32; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #FF6B6B; color: #FF6B6B; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 1</a><span>/</span><span style="color: #333;">토픽 05</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 1 · 토픽 05</span>
+            <h1>프린터가 "오른쪽 3cm, 위로 0.2mm" 이런 명령을 받는다고?</h1>
+            <p class="subtitle">G-code의 정체 - 프린터가 읽는 이동 명령서</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: G-code가 뭐야?</h2>
+            <div class="chat">
+                <div class="q">G-code가 대체 뭔데?</div>
+                <div class="a">
+                    <p>G-code는 <span class="highlight">기계를 제어하는 언어</span>야.</p>
+                    <p>1950년대 CNC 공작기계용으로 만들어졌는데, 3D 프린터도 이걸 써!</p>
+                    <p>실제로 이렇게 생겼어:</p>
+
+                    <div class="code-block">
+<pre><span class="comment">; 시작 준비</span>
+<span class="command">G28</span>          <span class="comment">; 홈 위치로 이동</span>
+<span class="command">G1</span> Z<span class="number">5</span> F<span class="number">3000</span> <span class="comment">; Z축 5mm 올리기</span>
+
+<span class="comment">; 첫 번째 레이어</span>
+<span class="command">G1</span> X<span class="number">10</span> Y<span class="number">10</span> F<span class="number">1500</span>  <span class="comment">; (10,10) 위치로 이동</span>
+<span class="command">G1</span> X<span class="number">50</span> E<span class="number">5</span>          <span class="comment">; X=50까지 가면서 5mm 압출</span>
+<span class="command">G1</span> Y<span class="number">50</span> E<span class="number">10</span>         <span class="comment">; Y=50까지 가면서 5mm 더 압출</span></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat">
+                <div class="q">저 코드가 무슨 뜻이야?</div>
+                <div class="a">
+                    <p>하나씩 분석해볼게!</p>
+
+                    <div class="command-cards">
+                        <div class="command-card">
+                            <div class="cmd">G1</div>
+                            <div class="desc">직선 이동</div>
+                        </div>
+                        <div class="command-card">
+                            <div class="cmd">G28</div>
+                            <div class="desc">홈으로 복귀</div>
+                        </div>
+                        <div class="command-card">
+                            <div class="cmd">X Y Z</div>
+                            <div class="desc">좌표 (위치)</div>
+                        </div>
+                        <div class="command-card">
+                            <div class="cmd">E</div>
+                            <div class="desc">압출량</div>
+                        </div>
+                        <div class="command-card">
+                            <div class="cmd">F</div>
+                            <div class="desc">속도</div>
+                        </div>
+                        <div class="command-card">
+                            <div class="cmd">M104</div>
+                            <div class="desc">노즐 온도</div>
+                        </div>
+                    </div>
+
+                    <p><span class="key-point">G1 X50 Y30 E5 F1500</span>을 해석하면:</p>
+                    <ul>
+                        <li><strong>G1</strong>: 직선으로 이동해</li>
+                        <li><strong>X50 Y30</strong>: (50mm, 30mm) 위치로</li>
+                        <li><strong>E5</strong>: 이동하면서 필라멘트 5mm 압출</li>
+                        <li><strong>F1500</strong>: 속도 1500mm/분</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 실제로 어떻게 움직여?</h2>
+            <div class="chat">
+                <div class="q">저 명령들이 실행되면 어떻게 돼?</div>
+                <div class="a">
+                    <p>아래 시뮬레이션을 봐! 노즐이 G-code 명령대로 움직이는 거야.</p>
+
+                    <div class="gcode-simulator">
+                        <h4>🔴 G-code 실행 시뮬레이션</h4>
+                        <div class="sim-grid">
+                            <div class="path-line path-h1"></div>
+                            <div class="path-line path-v1"></div>
+                            <div class="path-line path-h2"></div>
+                            <div class="path-line path-v2"></div>
+                            <div class="nozzle-dot"></div>
+                        </div>
+                        <div class="sim-labels">
+                            <span>G1 X→ (가로 이동)</span>
+                            <span>G1 Y→ (세로 이동)</span>
+                        </div>
+                    </div>
+
+                    <p>빨간 점 = 노즐, 파란 선 = 이동 경로 (필라멘트 압출됨)</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: G-code 파일은 얼마나 커?</h2>
+            <div class="chat">
+                <div class="q">작은 물체 출력하는데 명령이 얼마나 많아?</div>
+                <div class="a">
+                    <p><span class="red">엄청 많아!</span></p>
+                    <p>5cm 정육면체 하나 출력하는 G-code가:</p>
+                    <ul>
+                        <li>약 <strong>50만 줄</strong>의 명령</li>
+                        <li>파일 크기: <strong>10~20MB</strong></li>
+                        <li>출력 시간: 약 2시간</li>
+                    </ul>
+                    <p>슬라이서가 이걸 자동으로 생성해주니까, 직접 쓸 일은 없어!</p>
+
+                    <div class="insight-box">
+                        <h4>💡 알아두면 좋은 것</h4>
+                        <p>G-code를 직접 수정할 일은 거의 없지만, 이해하면 트러블슈팅에 도움이 돼!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>G-code</strong> = 프린터가 이해하는 이동 명령어</li>
+                <li><strong>G1</strong>: 직선 이동, <strong>G28</strong>: 홈 복귀</li>
+                <li><strong>X, Y, Z</strong>: 좌표, <strong>E</strong>: 압출량, <strong>F</strong>: 속도</li>
+                <li>슬라이서가 STL → G-code 자동 변환</li>
+                <li>작은 물체도 수십만 줄의 명령 필요</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>노즐이 움직이면서 층을 쌓는 건 알겠어. 그런데...<br><strong>"공중에 떠 있는 부분은 어떻게 쌓아? 마법이야?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic04/">← 이전: STL → G-code</a>
+            <a href="../topic06/">다음: 서포트의 비밀 →</a>
+        </nav>
+    </div>
+</body>
+</html>

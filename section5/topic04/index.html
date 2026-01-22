@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>프리셋과 자동 설정 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #F4D03F; color: #333; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fffde7; border-left: 4px solid #F4D03F; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #827717; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #fffde7; padding: 2px 6px; border-radius: 4px; color: #827717; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 프리셋 시각화 */
+        .preset-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .preset-visual h4 { text-align: center; margin-bottom: 24px; }
+        .preset-flow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .preset-step {
+            text-align: center;
+        }
+        .preset-btn {
+            width: 120px;
+            height: 60px;
+            background: #F4D03F;
+            color: #333;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .preset-btn:hover { transform: scale(1.05); }
+        .preset-result {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 16px 24px;
+        }
+        .preset-arrow { font-size: 2rem; color: #F4D03F; }
+
+        /* 프리셋 옵션 */
+        .preset-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .preset-option {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            border: 2px solid #eee;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .preset-option:hover {
+            border-color: #F4D03F;
+            transform: translateY(-4px);
+        }
+        .preset-option .icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .preset-option h5 { margin-bottom: 8px; }
+        .preset-option .desc { font-size: 0.85rem; color: #666; }
+        .preset-option .time { font-size: 0.8rem; color: #F4D03F; margin-top: 8px; font-weight: 600; }
+
+        /* 설정 카드 */
+        .auto-settings {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .auto-settings h4 { margin-bottom: 16px; }
+        .setting-items {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .setting-item {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .setting-item .icon {
+            width: 36px;
+            height: 36px;
+            background: #F4D03F;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .setting-item .text { font-size: 0.9rem; }
+
+        /* 워닝 박스 */
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+        .warning-box h4 { color: #e65100; margin-bottom: 8px; }
+
+        .summary-box { background: linear-gradient(135deg, #F4D03F 0%, #d4b435 100%); color: #333; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #fffde7; border-left: 4px solid #F4D03F; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #827717; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #F4D03F; color: #827717; }
+
+        @media (max-width: 600px) {
+            .preset-options, .setting-items { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 5</a><span>/</span><span style="color: #333;">토픽 04</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 5 · 토픽 04</span>
+            <h1>버튼 하나 누르면 알아서 설정해준다고?</h1>
+            <p class="subtitle">프리셋과 자동 설정 활용하기</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 프리셋이 뭐야?</h2>
+            <div class="chat">
+                <div class="q">설정을 일일이 해야 해?</div>
+                <div class="a">
+                    <p><span class="highlight">프리셋</span> 쓰면 한 번에 끝!</p>
+
+                    <div class="preset-visual">
+                        <h4>🎯 프리셋 = 미리 저장된 설정</h4>
+                        <div class="preset-flow">
+                            <div class="preset-step">
+                                <div class="preset-btn">Standard</div>
+                            </div>
+                            <span class="preset-arrow">→</span>
+                            <div class="preset-result">
+                                레이어: 0.2mm<br>
+                                속도: 50mm/s<br>
+                                인필: 20%<br>
+                                온도: 200°C<br>
+                                ...외 50가지+
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>전문가들이 미리 테스트해서 만든 <span class="key-point">최적 설정 모음</span>이야!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 기본 프리셋</h2>
+            <div class="chat">
+                <div class="q">어떤 프리셋이 있어?</div>
+                <div class="a">
+                    <div class="preset-options">
+                        <div class="preset-option">
+                            <div class="icon">🐢</div>
+                            <h5>Fine / 정밀</h5>
+                            <div class="desc">0.1mm 레이어<br>매끄러운 표면</div>
+                            <div class="time">느림</div>
+                        </div>
+                        <div class="preset-option">
+                            <div class="icon">⚖️</div>
+                            <h5>Standard / 표준</h5>
+                            <div class="desc">0.2mm 레이어<br>품질-속도 밸런스</div>
+                            <div class="time">권장</div>
+                        </div>
+                        <div class="preset-option">
+                            <div class="icon">🐇</div>
+                            <h5>Fast / 빠름</h5>
+                            <div class="desc">0.3mm 레이어<br>시제품, 테스트용</div>
+                            <div class="time">빠름</div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 추천</h4>
+                        <p>처음엔 <strong>Standard</strong>로 시작!<br>
+                        필요에 따라 Fine이나 Fast로 변경해봐.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 자동 설정 항목</h2>
+            <div class="chat">
+                <div class="q">뭘 자동으로 해줘?</div>
+                <div class="a">
+                    <div class="auto-settings">
+                        <h4>⚙️ 프리셋이 설정하는 것들</h4>
+                        <div class="setting-items">
+                            <div class="setting-item">
+                                <div class="icon">📏</div>
+                                <span class="text">레이어 높이</span>
+                            </div>
+                            <div class="setting-item">
+                                <div class="icon">🚀</div>
+                                <span class="text">출력 속도</span>
+                            </div>
+                            <div class="setting-item">
+                                <div class="icon">🌡️</div>
+                                <span class="text">노즐/베드 온도</span>
+                            </div>
+                            <div class="setting-item">
+                                <div class="icon">🔲</div>
+                                <span class="text">인필 밀도</span>
+                            </div>
+                            <div class="setting-item">
+                                <div class="icon">💨</div>
+                                <span class="text">팬 속도</span>
+                            </div>
+                            <div class="setting-item">
+                                <div class="icon">🏗️</div>
+                                <span class="text">서포트 설정</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p><span class="highlight">50가지 이상</span> 설정을 한 번에!<br>
+                    입문자는 이것만으로 충분해.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 주의사항</h2>
+            <div class="chat">
+                <div class="q">그냥 쓰면 돼?</div>
+                <div class="a">
+                    <div class="warning-box">
+                        <h4>⚠️ 프린터 선택 확인!</h4>
+                        <p>프리셋은 <strong>프린터별로 다름</strong>.<br>
+                        반드시 내 프린터 모델을 먼저 선택해야 해!</p>
+                    </div>
+
+                    <p><strong>확인할 것:</strong></p>
+                    <ol>
+                        <li>프린터 모델 선택 (Ender-3, Bambu A1 등)</li>
+                        <li>필라멘트 종류 선택 (PLA, PETG 등)</li>
+                        <li>프리셋 선택 (Standard, Fine 등)</li>
+                    </ol>
+
+                    <p>이 3가지만 맞추면 <span class="key-point">바로 출력 가능!</span></p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>프리셋</strong> = 미리 저장된 최적 설정</li>
+                <li>입문자는 <strong>Standard</strong> 프리셋 사용</li>
+                <li>50가지+ 설정을 <strong>한 번에</strong> 적용</li>
+                <li><strong>프린터 모델</strong> 먼저 선택 필수!</li>
+                <li>처음엔 프리셋만으로 <strong>충분</strong></li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>출력 시간이 너무 오래 걸리는데...<br><strong>"4시간 32분을 줄일 수 있어?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic03/">← 이전: 슬라이서 종류</a>
+            <a href="../topic05/">다음: 속도 vs 품질 →</a>
+        </nav>
+    </div>
+</body>
+</html>

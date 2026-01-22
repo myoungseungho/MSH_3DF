@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>모델 크기 조절 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #9B59B6; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #f3e5f5; border-left: 4px solid #9B59B6; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #7b1fa2; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #f3e5f5; padding: 2px 6px; border-radius: 4px; color: #7b1fa2; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 크기 조절 시각화 */
+        .scale-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+            color: white;
+        }
+        .scale-visual h4 { margin-bottom: 20px; }
+        .scale-demo {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 30px;
+        }
+        .scale-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .scale-cube {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 8px;
+        }
+        .scale-cube.small { width: 40px; height: 40px; }
+        .scale-cube.medium { width: 80px; height: 80px; }
+        .scale-cube.large { width: 120px; height: 120px; }
+        .scale-label { font-size: 0.85rem; opacity: 0.8; }
+
+        /* 조작 방법 */
+        .methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .method-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #eee;
+        }
+        .method-card h5 { color: #9B59B6; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .method-card .steps { font-size: 0.9rem; color: #666; }
+        .method-card .steps li { padding: 4px 0; }
+
+        /* 주의사항 */
+        .caution-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .caution-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #ff9800;
+        }
+        .caution-item h5 { color: #e65100; margin-bottom: 8px; }
+        .caution-item p { font-size: 0.9rem; color: #666; }
+
+        /* 출력 크기 참고 */
+        .size-reference {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .size-reference h4 { margin-bottom: 16px; color: #333; }
+        .size-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .size-item {
+            background: #f8f9fa;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .size-item strong { color: #667eea; }
+
+        .summary-box { background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #f3e5f5; border-left: 4px solid #9B59B6; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #7b1fa2; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #9B59B6; color: #9B59B6; }
+
+        @media (max-width: 600px) {
+            .methods, .caution-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 3</a><span>/</span><span style="color: #333;">토픽 08</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 3 · 토픽 08</span>
+            <h1>모델이 너무 크거나 작으면 어떻게 해?</h1>
+            <p class="subtitle">슬라이서에서 모델 크기 조절하기</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 크기 조절이 필요한 이유</h2>
+            <div class="chat">
+                <div class="q">다운받은 모델 크기가 안 맞으면?</div>
+                <div class="a">
+                    <p>슬라이서에서 <span class="highlight">바로 크기를 바꿀 수 있어!</span></p>
+
+                    <div class="scale-visual">
+                        <h4>📏 같은 모델, 다른 크기</h4>
+                        <div class="scale-demo">
+                            <div class="scale-box">
+                                <div class="scale-cube small"></div>
+                                <span class="scale-label">50%</span>
+                            </div>
+                            <div class="scale-box">
+                                <div class="scale-cube medium"></div>
+                                <span class="scale-label">100%</span>
+                            </div>
+                            <div class="scale-box">
+                                <div class="scale-cube large"></div>
+                                <span class="scale-label">150%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>모델 파일 자체를 수정할 필요 없이, <span class="key-point">슬라이서에서 %로 조절</span>하면 끝!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 크기 조절 방법</h2>
+            <div class="chat">
+                <div class="q">어떻게 바꿔?</div>
+                <div class="a">
+                    <div class="methods">
+                        <div class="method-card">
+                            <h5>📐 비율로 조절</h5>
+                            <ul class="steps">
+                                <li>모델 클릭 → Scale 선택</li>
+                                <li>50%, 100%, 200% 등 입력</li>
+                                <li>X, Y, Z 동시에 조절됨</li>
+                            </ul>
+                        </div>
+                        <div class="method-card">
+                            <h5>📏 치수로 조절</h5>
+                            <ul class="steps">
+                                <li>모델 클릭 → Scale 선택</li>
+                                <li>원하는 mm 값 직접 입력</li>
+                                <li>예: 높이 50mm로 지정</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 Cura에서</h4>
+                        <p>모델 클릭 → 왼쪽 <strong>"Scale"</strong> 아이콘 → <strong>Uniform Scaling</strong> 체크 → 원하는 값 입력</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 크기 조절 시 주의점</h2>
+            <div class="chat">
+                <div class="q">크기 바꾸면 문제 생겨?</div>
+                <div class="a">
+                    <div class="caution-grid">
+                        <div class="caution-item">
+                            <h5>⚠️ 비례 유지</h5>
+                            <p>X, Y, Z 중 하나만 바꾸면 모양이 찌그러져! 항상 비례 유지 체크</p>
+                        </div>
+                        <div class="caution-item">
+                            <h5>⚠️ 벽 두께</h5>
+                            <p>너무 줄이면 벽이 0.4mm 이하로 얇아져 출력 불가</p>
+                        </div>
+                        <div class="caution-item">
+                            <h5">⚠️ 출력 범위</h5>
+                            <p>프린터 출력 크기보다 크면 안 돼!</p>
+                        </div>
+                        <div class="caution-item">
+                            <h5>⚠️ 조립 부품</h5>
+                            <p>다른 부품과 맞춰야 할 땐 정확한 치수 확인</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 출력 크기 참고</h2>
+            <div class="chat">
+                <div class="q">보통 프린터 출력 크기가 얼마야?</div>
+                <div class="a">
+                    <div class="size-reference">
+                        <h4>📦 일반적인 프린터 출력 범위</h4>
+                        <div class="size-items">
+                            <div class="size-item">Ender-3: <strong>220×220×250mm</strong></div>
+                            <div class="size-item">Bambu A1 Mini: <strong>180×180×180mm</strong></div>
+                            <div class="size-item">Prusa MK4: <strong>250×210×220mm</strong></div>
+                            <div class="size-item">대형 프린터: <strong>300mm+</strong></div>
+                        </div>
+                    </div>
+
+                    <p>이 범위를 벗어나면 슬라이서가 <span class="key-point">빨간색 경고</span>를 표시해줘!</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li>슬라이서에서 <strong>Scale 기능</strong>으로 크기 조절</li>
+                <li><strong>%</strong> 또는 <strong>mm</strong>로 입력 가능</li>
+                <li><strong>비례 유지</strong> 항상 체크 (찌그러짐 방지)</li>
+                <li>너무 줄이면 <strong>벽이 너무 얇아질 수 있음</strong></li>
+                <li>프린터 <strong>출력 범위 확인</strong> 필수!</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>크기는 알겠는데...<br><strong>"모델 방향도 중요하다고? 왜?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic07/">← 이전: 슬라이서란?</a>
+            <a href="../topic09/">다음: 모델 방향 →</a>
+        </nav>
+    </div>
+</body>
+</html>

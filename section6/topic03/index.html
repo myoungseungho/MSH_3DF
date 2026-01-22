@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>노즐-베드 간격 조절 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #DDA0DD; color: #333; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fdf4fd; border-left: 4px solid #DDA0DD; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #8b5a8b; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #fdf4fd; padding: 2px 6px; border-radius: 4px; color: #8b5a8b; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 종이 테스트 시각화 */
+        .paper-test {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+            text-align: center;
+        }
+        .paper-test h4 { margin-bottom: 20px; }
+        .paper-demo {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 40px;
+            margin-bottom: 20px;
+        }
+        .paper-scene {
+            position: relative;
+            width: 100px;
+            height: 80px;
+        }
+        .nozzle-tip {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 25px solid #DDA0DD;
+        }
+        .paper-sheet {
+            position: absolute;
+            bottom: 10px;
+            left: 20%;
+            width: 60%;
+            height: 3px;
+            background: white;
+            border-radius: 1px;
+        }
+        .bed-surface {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: #444;
+            border-radius: 2px;
+        }
+        .paper-scene .label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            white-space: nowrap;
+        }
+
+        /* 간격 비교 */
+        .gap-compare {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .gap-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #eee;
+        }
+        .gap-card.good { border-color: #51cf66; }
+        .gap-card .visual {
+            height: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .line-thick {
+            width: 60px;
+            height: 8px;
+            background: #ff6b6b;
+            border-radius: 2px;
+        }
+        .line-good {
+            width: 60px;
+            height: 4px;
+            background: #51cf66;
+            border-radius: 2px;
+        }
+        .line-thin {
+            width: 60px;
+            height: 2px;
+            background: #ffd93d;
+            border-radius: 1px;
+        }
+        .gap-card h5 { margin-bottom: 4px; }
+        .gap-card p { font-size: 0.8rem; color: #666; }
+
+        /* 단계 가이드 */
+        .steps-guide {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #DDA0DD;
+        }
+        .steps-guide h4 { margin-bottom: 16px; }
+        .step-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .step-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        .step-item .num {
+            width: 32px;
+            height: 32px;
+            background: #DDA0DD;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .summary-box { background: linear-gradient(135deg, #DDA0DD 0%, #ba8fba 100%); color: #333; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #fdf4fd; border-left: 4px solid #DDA0DD; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #8b5a8b; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #DDA0DD; color: #8b5a8b; }
+
+        @media (max-width: 600px) {
+            .gap-compare { grid-template-columns: 1fr; }
+            .paper-demo { flex-direction: column; gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 6</a><span>/</span><span style="color: #333;">토픽 03</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 6 · 토픽 03</span>
+            <h1>종이 한 장이 끼어야 딱 맞는다고?</h1>
+            <p class="subtitle">노즐-베드 간격 조절 (종이 테스트)</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 종이 테스트란?</h2>
+            <div class="chat">
+                <div class="q">종이로 뭘 하는 거야?</div>
+                <div class="a">
+                    <p><span class="highlight">노즐과 베드 사이에 종이를 끼워서</span> 간격을 확인하는 방법이야!</p>
+
+                    <div class="paper-test">
+                        <h4>📄 종이 테스트</h4>
+                        <div class="paper-demo">
+                            <div class="paper-scene">
+                                <div class="nozzle-tip"></div>
+                                <div class="paper-sheet"></div>
+                                <div class="bed-surface"></div>
+                                <div class="label">A4 용지 1장 ≈ 0.1mm</div>
+                            </div>
+                        </div>
+                        <p>종이가 살짝 끼는 느낌 = 딱 맞는 간격!</p>
+                    </div>
+
+                    <p>A4 용지 두께가 약 <span class="key-point">0.1mm</span>라서<br>
+                    첫 층 높이를 맞추기에 딱 좋아!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 간격별 결과</h2>
+            <div class="chat">
+                <div class="q">간격이 잘못되면 어떻게 돼?</div>
+                <div class="a">
+                    <div class="gap-compare">
+                        <div class="gap-card">
+                            <div class="visual">
+                                <div class="line-thick"></div>
+                            </div>
+                            <h5>🔺 너무 높음</h5>
+                            <p>종이가 쉽게 움직임<br>필라멘트 안 붙음</p>
+                        </div>
+                        <div class="gap-card good">
+                            <div class="visual">
+                                <div class="line-good"></div>
+                            </div>
+                            <h5>✅ 딱 맞음</h5>
+                            <p>종이에 살짝 저항감<br>완벽한 첫 층!</p>
+                        </div>
+                        <div class="gap-card">
+                            <div class="visual">
+                                <div class="line-thin"></div>
+                            </div>
+                            <h5>🔻 너무 낮음</h5>
+                            <p>종이가 안 들어감<br>노즐 막힘/긁힘</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 저항감의 기준</h4>
+                        <p><strong>"약간 끼는 느낌"</strong>이 핵심!<br>
+                        종이를 밀 때 살짝 저항이 있지만 찢어지지 않을 정도.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 종이 테스트 방법</h2>
+            <div class="chat">
+                <div class="q">어떻게 하는 거야?</div>
+                <div class="a">
+                    <div class="steps-guide">
+                        <h4>📋 종이 테스트 단계</h4>
+                        <div class="step-list">
+                            <div class="step-item">
+                                <div class="num">1</div>
+                                <div>
+                                    <strong>노즐 예열</strong><br>
+                                    <span style="font-size: 0.85rem; color: #666;">PLA 기준 190~200°C로 가열 (찌꺼기 녹여서 제거)</span>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">2</div>
+                                <div>
+                                    <strong>Home 명령</strong><br>
+                                    <span style="font-size: 0.85rem; color: #666;">Auto Home으로 노즐을 원점으로 이동</span>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">3</div>
+                                <div>
+                                    <strong>4개 코너 이동</strong><br>
+                                    <span style="font-size: 0.85rem; color: #666;">왼쪽앞 → 오른쪽앞 → 오른쪽뒤 → 왼쪽뒤</span>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">4</div>
+                                <div>
+                                    <strong>종이 끼우기</strong><br>
+                                    <span style="font-size: 0.85rem; color: #666;">노즐 아래에 종이 넣고 저항감 확인</span>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">5</div>
+                                <div>
+                                    <strong>나사 조절</strong><br>
+                                    <span style="font-size: 0.85rem; color: #666;">저항감 맞을 때까지 높이 조절 나사 돌리기</span>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">6</div>
+                                <div>
+                                    <strong>반복</strong><br>
+                                    <span style="font-size: 0.85rem; color: #666;">4개 코너 + 중앙 2~3회 반복 (서로 영향 줌)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 주의사항</h2>
+            <div class="chat">
+                <div class="q">조심할 거 있어?</div>
+                <div class="a">
+                    <ul>
+                        <li><strong>노즐 가열 필수</strong>: 차가우면 찌꺼기 때문에 높이가 달라짐</li>
+                        <li><strong>베드도 예열</strong>: 온도 따라 팽창해서 높이 변함</li>
+                        <li><strong>나사 방향</strong>: 시계방향 = 베드 올라감 (프린터마다 다름)</li>
+                        <li><strong>너무 세게 조이지 마</strong>: 베드 휘어질 수 있음</li>
+                    </ul>
+
+                    <div class="insight-box">
+                        <h4>⚠️ 흔한 실수</h4>
+                        <p>한 코너 맞추면 다른 코너가 틀어져!<br>
+                        <strong>2~3바퀴 반복</strong>해야 전체가 맞아.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>종이 테스트</strong>: A4 용지로 간격 확인</li>
+                <li>목표: <strong>"살짝 끼는 느낌"</strong></li>
+                <li><strong>4코너 + 중앙</strong> 확인</li>
+                <li><strong>2~3회 반복</strong> (서로 영향 줌)</li>
+                <li>노즐, 베드 <strong>예열 후</strong> 테스트</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>레벨링 끝! 이제 재료를 넣어야지!<br><strong>"필라멘트 끼우는 요령"</strong>을 배워보자!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic02/">← 이전: 베드 레벨링</a>
+            <a href="../topic04/">다음: 필라멘트 로딩 →</a>
+        </nav>
+    </div>
+</body>
+</html>

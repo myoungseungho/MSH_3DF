@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>모델 방향 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #9B59B6; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #f3e5f5; border-left: 4px solid #9B59B6; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #7b1fa2; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #f3e5f5; padding: 2px 6px; border-radius: 4px; color: #7b1fa2; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 방향 비교 시각화 */
+        .orientation-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .orientation-visual h4 { text-align: center; margin-bottom: 24px; }
+        .orient-compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .orient-box {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .orient-box.bad { border: 2px solid #ef5350; }
+        .orient-box.good { border: 2px solid #4caf50; }
+        .orient-model {
+            height: 100px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .model-t {
+            position: relative;
+        }
+        .model-t-bad {
+            width: 60px;
+            height: 80px;
+            background: #667eea;
+            border-radius: 4px;
+            position: relative;
+        }
+        .model-t-bad::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            right: -20px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 4px;
+        }
+        .model-t-good {
+            width: 100px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 4px;
+            position: relative;
+        }
+        .model-t-good::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 35%;
+            width: 30%;
+            height: 60px;
+            background: #667eea;
+            border-radius: 4px;
+        }
+        .orient-label { font-weight: 600; margin-bottom: 4px; }
+        .orient-label.bad { color: #ef5350; }
+        .orient-label.good { color: #4caf50; }
+        .orient-desc { font-size: 0.85rem; opacity: 0.8; }
+
+        /* 방향 선택 기준 */
+        .criteria {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .criterion {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #eee;
+        }
+        .criterion h5 { color: #9B59B6; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .criterion p { font-size: 0.9rem; color: #666; }
+
+        /* 예시 */
+        .examples {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .examples h4 { margin-bottom: 16px; }
+        .example-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .example-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .example-item .icon { font-size: 2rem; }
+        .example-item .text strong { display: block; margin-bottom: 2px; }
+        .example-item .text span { font-size: 0.85rem; color: #666; }
+
+        .summary-box { background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #f3e5f5; border-left: 4px solid #9B59B6; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #7b1fa2; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #9B59B6; color: #9B59B6; }
+
+        @media (max-width: 600px) {
+            .orient-compare, .criteria { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 3</a><span>/</span><span style="color: #333;">토픽 09</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 3 · 토픽 09</span>
+            <h1>모델을 눕히면 더 잘 나온다고?</h1>
+            <p class="subtitle">출력 방향이 품질과 강도를 결정한다</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 방향이 왜 중요해?</h2>
+            <div class="chat">
+                <div class="q">같은 모델인데 방향에 따라 달라져?</div>
+                <div class="a">
+                    <p><span class="highlight">완전히 달라져!</span> 서포트 양, 출력 시간, 강도 전부!</p>
+
+                    <div class="orientation-visual">
+                        <h4>🔄 T자 모양 예시</h4>
+                        <div class="orient-compare">
+                            <div class="orient-box bad">
+                                <div class="orient-model">
+                                    <div class="model-t model-t-bad"></div>
+                                </div>
+                                <div class="orient-label bad">❌ 세로로 세움</div>
+                                <div class="orient-desc">서포트 많이 필요<br>위쪽 허공에 뜸</div>
+                            </div>
+                            <div class="orient-box good">
+                                <div class="orient-model">
+                                    <div class="model-t model-t-good"></div>
+                                </div>
+                                <div class="orient-label good">✅ 눕힘</div>
+                                <div class="orient-desc">서포트 불필요<br>베드에 안정적</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>같은 모델이라도 <span class="key-point">방향을 바꾸면 서포트 없이 출력</span>할 수 있어!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 방향 선택 기준</h2>
+            <div class="chat">
+                <div class="q">어떤 방향이 좋아?</div>
+                <div class="a">
+                    <div class="criteria">
+                        <div class="criterion">
+                            <h5>📉 서포트 최소화</h5>
+                            <p>오버행(45° 이상 기울기)이 적은 방향 선택</p>
+                        </div>
+                        <div class="criterion">
+                            <h5">💪 강도 방향</h5>
+                            <p>힘 받는 방향과 레이어가 수직이 되게</p>
+                        </div>
+                        <div class="criterion">
+                            <h5">🎨 표면 품질</h5>
+                            <p>중요한 면이 위를 향하게 (서포트 자국 방지)</p>
+                        </div>
+                        <div class="criterion">
+                            <h5">📏 베드 접촉</h5>
+                            <p>넓고 평평한 면이 베드에 닿게</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 실전 예시</h2>
+            <div class="chat">
+                <div class="q">구체적인 예시 알려줘</div>
+                <div class="a">
+                    <div class="examples">
+                        <h4>🔧 모델별 최적 방향</h4>
+                        <div class="example-list">
+                            <div class="example-item">
+                                <div class="icon">☕</div>
+                                <div class="text">
+                                    <strong>컵/원통</strong>
+                                    <span>바닥이 베드에 → 서포트 불필요</span>
+                                </div>
+                            </div>
+                            <div class="example-item">
+                                <div class="icon">🔩</div>
+                                <div class="text">
+                                    <strong>나사/볼트</strong>
+                                    <span>세로로 세움 → 나사산 정밀도 유지</span>
+                                </div>
+                            </div>
+                            <div class="example-item">
+                                <div class="icon">🎭</div>
+                                <div class="text">
+                                    <strong>피규어 얼굴</strong>
+                                    <span>얼굴이 위로 → 서포트 자국 뒤에</span>
+                                </div>
+                            </div>
+                            <div class="example-item">
+                                <div class="icon">📦</div>
+                                <div class="text">
+                                    <strong>상자/케이스</strong>
+                                    <span>입구가 위로 → 내부 서포트 최소화</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4">💡 슬라이서에서</h4>
+                        <p>모델 클릭 → <strong>Rotate</strong> → 90° 단위로 회전시켜가며 서포트 양 비교해봐!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3">📌 핵심 정리</h3>
+            <ul>
+                <li>출력 방향에 따라 <strong>서포트, 시간, 강도</strong> 달라짐</li>
+                <li><strong>오버행 최소화</strong>되는 방향 선택</li>
+                <li><strong>넓은 면</strong>이 베드에 닿게</li>
+                <li><strong>중요한 표면</strong>은 위로 (서포트 자국 방지)</li>
+                <li>슬라이서에서 <strong>여러 방향 테스트</strong>해보기!</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>파일 준비 끝!<br><strong>"SD카드? USB? 파일 어떻게 프린터로 보내?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic08/">← 이전: 모델 크기 조절</a>
+            <a href="../topic10/">다음: 파일 전송 방법 →</a>
+        </nav>
+    </div>
+</body>
+</html>

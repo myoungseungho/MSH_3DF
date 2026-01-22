@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STL 내보내기 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #96CEB4; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #e8f5e9; border-left: 4px solid #96CEB4; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #2e7d32; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #e8f5e9; padding: 2px 6px; border-radius: 4px; color: #2e7d32; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* Export 플로우 */
+        .export-flow {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .export-flow h4 { text-align: center; margin-bottom: 24px; }
+        .flow-items {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .flow-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 16px 20px;
+            text-align: center;
+        }
+        .flow-item .icon { font-size: 2rem; margin-bottom: 8px; }
+        .flow-item .label { font-size: 0.85rem; }
+        .flow-arrow { color: #96CEB4; font-size: 1.5rem; }
+
+        /* 프로그램별 방법 */
+        .program-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .program-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid #eee;
+        }
+        .program-card h5 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            color: #333;
+        }
+        .program-card .steps {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        .program-card .steps li {
+            padding: 6px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .program-card .steps li:last-child { border-bottom: none; }
+
+        /* 메쉬 품질 */
+        .mesh-visual {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .mesh-visual h4 { margin-bottom: 20px; }
+        .mesh-compare {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .mesh-item { text-align: center; }
+        .mesh-sphere {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 12px;
+            border-radius: 50%;
+            position: relative;
+        }
+        .mesh-sphere.low {
+            background: conic-gradient(
+                #667eea 0deg 30deg,
+                #7b8def 30deg 60deg,
+                #667eea 60deg 90deg,
+                #7b8def 90deg 120deg,
+                #667eea 120deg 150deg,
+                #7b8def 150deg 180deg,
+                #667eea 180deg 210deg,
+                #7b8def 210deg 240deg,
+                #667eea 240deg 270deg,
+                #7b8def 270deg 300deg,
+                #667eea 300deg 330deg,
+                #7b8def 330deg 360deg
+            );
+        }
+        .mesh-sphere.medium {
+            background: radial-gradient(circle, #667eea 60%, #7b8def 100%);
+        }
+        .mesh-sphere.high {
+            background: linear-gradient(135deg, #667eea 0%, #7b8def 50%, #667eea 100%);
+        }
+        .mesh-label { font-size: 0.85rem; color: #666; }
+        .mesh-label strong { display: block; color: #333; margin-bottom: 4px; }
+
+        /* 설정 팁 */
+        .settings-box {
+            background: linear-gradient(135deg, #96CEB4 0%, #7ab89e 100%);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            color: white;
+        }
+        .settings-box h4 { margin-bottom: 16px; }
+        .setting-items {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .setting-item {
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 12px;
+        }
+        .setting-item .name { font-weight: 600; margin-bottom: 4px; }
+        .setting-item .value { font-size: 0.9rem; opacity: 0.9; }
+
+        .summary-box { background: linear-gradient(135deg, #96CEB4 0%, #7ab89e 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #e8f5e9; border-left: 4px solid #96CEB4; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #2e7d32; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #96CEB4; color: #96CEB4; }
+
+        @media (max-width: 600px) {
+            .program-cards, .setting-items { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 4</a><span>/</span><span style="color: #333;">토픽 09</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 4 · 토픽 09</span>
+            <h1>설계 끝났는데 STL로 어떻게 내보내?</h1>
+            <p class="subtitle">Export 설정과 메쉬 품질 이해하기</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: Export 과정</h2>
+            <div class="chat">
+                <div class="q">설계 끝나면 바로 출력해?</div>
+                <div class="a">
+                    <p><span class="highlight">STL로 내보내기</span>를 해야 해!</p>
+
+                    <div class="export-flow">
+                        <h4>📁 파일 변환 과정</h4>
+                        <div class="flow-items">
+                            <div class="flow-item">
+                                <div class="icon">💻</div>
+                                <div class="label">CAD 파일<br>(.f3d, .stp)</div>
+                            </div>
+                            <span class="flow-arrow">→</span>
+                            <div class="flow-item">
+                                <div class="icon">📐</div>
+                                <div class="label">Export<br>(STL 변환)</div>
+                            </div>
+                            <span class="flow-arrow">→</span>
+                            <div class="flow-item">
+                                <div class="icon">📄</div>
+                                <div class="label">STL 파일<br>(.stl)</div>
+                            </div>
+                            <span class="flow-arrow">→</span>
+                            <div class="flow-item">
+                                <div class="icon">🔪</div>
+                                <div class="label">슬라이서<br>(G-code)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>CAD 파일은 <span class="key-point">설계 정보</span>가 담긴 거고,<br>
+                    STL은 <span class="key-point">표면 메쉬</span>만 있는 출력용 파일이야!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 프로그램별 방법</h2>
+            <div class="chat">
+                <div class="q">어떻게 내보내?</div>
+                <div class="a">
+                    <div class="program-cards">
+                        <div class="program-card">
+                            <h5>🎨 Tinkercad</h5>
+                            <ol class="steps">
+                                <li>오른쪽 위 "Export" 클릭</li>
+                                <li>".STL" 선택</li>
+                                <li>다운로드 완료!</li>
+                            </ol>
+                        </div>
+                        <div class="program-card">
+                            <h5>⚙️ Fusion 360</h5>
+                            <ol class="steps">
+                                <li>모델 우클릭 → "Save As Mesh"</li>
+                                <li>Format: STL (Binary)</li>
+                                <li>Refinement 설정 (Medium 권장)</li>
+                                <li>"OK" → 저장 위치 선택</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 팁</h4>
+                        <p><strong>STL Binary</strong>: 파일 크기 작음 (권장)<br>
+                        <strong>STL ASCII</strong>: 텍스트 편집 가능 (큰 파일)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 메쉬 품질</h2>
+            <div class="chat">
+                <div class="q">메쉬 품질이 뭐야?</div>
+                <div class="a">
+                    <div class="mesh-visual">
+                        <h4>🔺 메쉬 품질 비교</h4>
+                        <div class="mesh-compare">
+                            <div class="mesh-item">
+                                <div class="mesh-sphere low"></div>
+                                <div class="mesh-label">
+                                    <strong>Low</strong>
+                                    각진 표면<br>파일 작음
+                                </div>
+                            </div>
+                            <div class="mesh-item">
+                                <div class="mesh-sphere medium"></div>
+                                <div class="mesh-label">
+                                    <strong>Medium</strong>
+                                    적당한 품질<br>(권장)
+                                </div>
+                            </div>
+                            <div class="mesh-item">
+                                <div class="mesh-sphere high"></div>
+                                <div class="mesh-label">
+                                    <strong>High</strong>
+                                    부드러운 표면<br>파일 큼
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>메쉬 = 삼각형으로 표면을 표현한 것!<br>
+                    삼각형이 <span class="highlight">많을수록 부드럽지만</span> 파일이 커져.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 권장 설정</h2>
+            <div class="chat">
+                <div class="q">어떤 설정이 좋아?</div>
+                <div class="a">
+                    <div class="settings-box">
+                        <h4>⚙️ Fusion 360 권장 설정</h4>
+                        <div class="setting-items">
+                            <div class="setting-item">
+                                <div class="name">Refinement</div>
+                                <div class="value">Medium (일반)<br>High (곡면 많을 때)</div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="name">Format</div>
+                                <div class="value">STL (Binary)</div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="name">단위</div>
+                                <div class="value">Millimeters</div>
+                            </div>
+                            <div class="setting-item">
+                                <div class="name">파일 크기</div>
+                                <div class="value">10MB 이하 권장</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p><span class="key-point">Medium</span>이면 대부분 충분해! 너무 높으면 슬라이서가 느려질 수 있어.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li>CAD 파일 → <strong>STL 내보내기</strong> → 슬라이서</li>
+                <li>Tinkercad: <strong>Export → .STL</strong></li>
+                <li>Fusion 360: <strong>Save As Mesh</strong></li>
+                <li>메쉬 품질: <strong>Medium</strong> 권장</li>
+                <li>형식: <strong>STL Binary</strong> 권장</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>내가 만든 모델, 혼자만 쓰기 아까운데?<br><strong>"내 모델을 공유하고 싶어!"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic08/">← 이전: 오버행과 서포트</a>
+            <a href="../topic10/">다음: 모델 공유하기 →</a>
+        </nav>
+    </div>
+</body>
+</html>

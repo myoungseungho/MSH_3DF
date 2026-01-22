@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>출력 중에 뭐가 일어나? - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #FF6B6B; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fff3e0; border-left: 4px solid #ff9800; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #e65100; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #e3f2fd; padding: 2px 6px; border-radius: 4px; color: #1565c0; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+        .red { color: #e53935; font-weight: 600; }
+
+        /* 타임라인 */
+        .print-timeline {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        .print-timeline h4 { color: white; text-align: center; margin-bottom: 24px; }
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 24px;
+            color: white;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -32px;
+            top: 4px;
+            width: 16px;
+            height: 16px;
+            background: #667eea;
+            border-radius: 50%;
+            border: 3px solid #1a1a2e;
+        }
+        .timeline-item.active::before {
+            background: #ff6b6b;
+            box-shadow: 0 0 10px #ff6b6b;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 5px #ff6b6b; }
+            50% { box-shadow: 0 0 15px #ff6b6b; }
+        }
+        .timeline-item h5 { color: #a5b4fc; font-size: 0.85rem; margin-bottom: 4px; }
+        .timeline-item p { font-size: 0.95rem; opacity: 0.9; }
+
+        /* 실시간 모니터 */
+        .live-monitor {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .monitor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #eee;
+        }
+        .monitor-header h4 { display: flex; align-items: center; gap: 8px; }
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        .monitor-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        .monitor-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+        .monitor-item .label { font-size: 0.85rem; color: #666; margin-bottom: 4px; }
+        .monitor-item .value { font-size: 1.5rem; font-weight: 700; color: #333; }
+        .monitor-item .value.temp { color: #ef4444; }
+        .monitor-item .value.progress { color: #667eea; }
+        .monitor-item .value.time { color: #22c55e; }
+
+        /* 프로그레스 바 */
+        .progress-section {
+            margin-top: 20px;
+        }
+        .progress-bar-bg {
+            background: #e0e0e0;
+            border-radius: 8px;
+            height: 24px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 8px;
+            width: 0%;
+            animation: fillProgress 3s ease-out forwards;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        @keyframes fillProgress {
+            0% { width: 0%; }
+            100% { width: 67%; }
+        }
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* 프린터 애니메이션 */
+        .printer-animation {
+            background: linear-gradient(180deg, #f0f4ff 0%, #e0e7ff 100%);
+            border-radius: 16px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        .printer-box {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            background: #1a1a2e;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        .print-bed {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            height: 8px;
+            background: #444;
+            border-radius: 2px;
+        }
+        .printed-object {
+            position: absolute;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 4px 4px 0 0;
+            animation: grow 4s ease-out infinite;
+        }
+        @keyframes grow {
+            0% { height: 0; }
+            80% { height: 80px; }
+            100% { height: 80px; }
+        }
+        .nozzle {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 30px;
+            background: #888;
+            border-radius: 4px;
+            animation: moveNozzle 4s ease-out infinite;
+        }
+        .nozzle::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 8px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ff6b6b;
+        }
+        @keyframes moveNozzle {
+            0% { top: 30px; }
+            80% { top: 110px; }
+            100% { top: 110px; }
+        }
+
+        /* 주의사항 카드 */
+        .caution-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .caution-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #ef4444;
+        }
+        .caution-card h5 { color: #ef4444; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .caution-card p { font-size: 0.9rem; color: #666; }
+
+        .summary-box { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #2e7d32; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #FF6B6B; color: #FF6B6B; }
+
+        @media (max-width: 600px) {
+            .monitor-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 1</a><span>/</span><span style="color: #333;">토픽 10</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 1 · 토픽 10</span>
+            <h1>출력 버튼 누르면 프린터 안에서 뭐가 일어나?</h1>
+            <p class="subtitle">3D 프린팅의 실시간 과정 들여다보기</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 출력 시작 전 준비</h2>
+            <div class="chat">
+                <div class="q">출력 버튼 누르면 바로 시작돼?</div>
+                <div class="a">
+                    <p>아니! <span class="highlight">준비 단계</span>가 먼저 있어.</p>
+
+                    <div class="print-timeline">
+                        <h4>🔄 출력 시작 과정</h4>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <h5>STEP 1 · 예열</h5>
+                                <p>노즐을 200°C, 베드를 60°C까지 가열 (2~5분)</p>
+                            </div>
+                            <div class="timeline-item">
+                                <h5>STEP 2 · 홈 복귀</h5>
+                                <p>노즐이 원점(0,0,0)으로 이동해 위치 기준점 설정</p>
+                            </div>
+                            <div class="timeline-item">
+                                <h5>STEP 3 · 베드 레벨링</h5>
+                                <p>베드 여러 지점을 찍어서 평평한지 확인</p>
+                            </div>
+                            <div class="timeline-item active">
+                                <h5>STEP 4 · 출력 시작!</h5>
+                                <p>첫 번째 레이어부터 G-code 명령 실행</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>이 과정이 끝나야 <span class="key-point">실제 출력</span>이 시작돼!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 실시간으로 뭐가 보여?</h2>
+            <div class="chat">
+                <div class="q">출력 중에 프린터가 뭘 보여줘?</div>
+                <div class="a">
+                    <p>대부분의 프린터는 <span class="highlight">실시간 정보</span>를 화면에 표시해:</p>
+
+                    <div class="live-monitor">
+                        <div class="monitor-header">
+                            <h4><span class="live-dot"></span> 실시간 모니터</h4>
+                            <span style="color: #666; font-size: 0.9rem;">출력 중...</span>
+                        </div>
+                        <div class="monitor-grid">
+                            <div class="monitor-item">
+                                <div class="label">노즐 온도</div>
+                                <div class="value temp">200°C / 200°C</div>
+                            </div>
+                            <div class="monitor-item">
+                                <div class="label">베드 온도</div>
+                                <div class="value temp">60°C / 60°C</div>
+                            </div>
+                            <div class="monitor-item">
+                                <div class="label">현재 레이어</div>
+                                <div class="value progress">134 / 200</div>
+                            </div>
+                            <div class="monitor-item">
+                                <div class="label">남은 시간</div>
+                                <div class="value time">~45분</div>
+                            </div>
+                        </div>
+                        <div class="progress-section">
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill">67%</div>
+                            </div>
+                            <div class="progress-labels">
+                                <span>시작</span>
+                                <span>완료 예정: 14:30</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 프린터 내부에선?</h2>
+            <div class="chat">
+                <div class="q">실제로 안에서 뭐가 일어나?</div>
+                <div class="a">
+                    <p>노즐이 G-code 명령대로 <span class="highlight">층층이 쌓아</span> 올려!</p>
+
+                    <div class="printer-animation">
+                        <div class="printer-box">
+                            <div class="nozzle"></div>
+                            <div class="printed-object"></div>
+                            <div class="print-bed"></div>
+                        </div>
+                        <p style="color: #666; font-size: 0.9rem;">노즐이 내려가며 층을 쌓는 중...</p>
+                    </div>
+
+                    <p>매 층마다:</p>
+                    <ol>
+                        <li>노즐이 해당 층의 외곽선을 그림</li>
+                        <li>내부를 채움 패턴(인필)으로 채움</li>
+                        <li>Z축이 한 층 높이만큼 올라감</li>
+                        <li>다음 층 시작!</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 출력 중 주의사항</h2>
+            <div class="chat">
+                <div class="q">출력 중에 내가 뭘 해야 해?</div>
+                <div class="a">
+                    <p>기본적으로 <span class="red">건드리지 않는 게 최고!</span> 하지만 알아두면 좋은 것들:</p>
+
+                    <div class="caution-cards">
+                        <div class="caution-card">
+                            <h5>⚠️ 첫 층 확인</h5>
+                            <p>첫 5분은 지켜보기! 첫 층이 잘 붙었는지 확인해야 해.</p>
+                        </div>
+                        <div class="caution-card">
+                            <h5>⚠️ 흔들지 말기</h5>
+                            <p>프린터 근처에서 뛰거나 책상 흔들면 출력물이 흔들려!</p>
+                        </div>
+                        <div class="caution-card">
+                            <h5>⚠️ 환기</h5>
+                            <p>필라멘트 종류에 따라 냄새 날 수 있어. 환기해줘!</p>
+                        </div>
+                        <div class="caution-card">
+                            <h5>⚠️ 화재 주의</h5>
+                            <p>오래 걸리는 출력은 사람 있을 때만! 절대 방치 금지.</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 실전 팁</h4>
+                        <p>첫 층만 잘 붙으면 90%는 성공이야! 첫 5분을 잘 지켜보고, 그 다음엔 가끔씩 확인만 하면 돼.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>예열 → 홈 복귀 → 레벨링 → 출력</strong> 순서로 진행</li>
+                <li>화면에서 <strong>온도, 레이어, 진행률, 시간</strong> 확인 가능</li>
+                <li>노즐이 <strong>외곽선 → 인필 → 다음 층</strong> 반복</li>
+                <li><strong>첫 층</strong>이 제일 중요! 꼭 확인하기</li>
+                <li>출력 중엔 <strong>건드리지 않는 게 최고</strong></li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🎉 섹션 1 완료!</h4>
+            <p>축하해! 이제 3D 프린터의 기본 원리를 다 알게 됐어.<br><strong>다음 섹션에서는 "3D 프린터 종류와 선택"</strong>에 대해 알아볼 거야!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic09/">← 이전: 레이어 높이</a>
+            <a href="../../section2/">다음 섹션: 프린터 종류 →</a>
+        </nav>
+    </div>
+</body>
+</html>

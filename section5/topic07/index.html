@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>수동 서포트 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #F4D03F; color: #333; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fffde7; border-left: 4px solid #F4D03F; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #827717; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #fffde7; padding: 2px 6px; border-radius: 4px; color: #827717; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 자동 vs 수동 */
+        .compare-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .compare-visual h4 { text-align: center; margin-bottom: 24px; }
+        .compare-boxes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .compare-box {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .compare-box h5 { margin-bottom: 12px; color: #F4D03F; }
+        .compare-box .demo {
+            height: 80px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+        .model-shape {
+            width: 60px;
+            height: 50px;
+            background: #667eea;
+            border-radius: 8px 8px 0 0;
+            position: relative;
+        }
+        .model-shape::before {
+            content: '';
+            position: absolute;
+            left: -20px;
+            bottom: 0;
+            width: 20px;
+            height: 30px;
+            background: #667eea;
+        }
+        .support-lines {
+            position: absolute;
+            left: -20px;
+            bottom: -30px;
+            width: 20px;
+            height: 30px;
+            background: repeating-linear-gradient(
+                0deg,
+                #ff9800,
+                #ff9800 2px,
+                transparent 2px,
+                transparent 6px
+            );
+        }
+        .support-lines.many {
+            left: -30px;
+            width: 50px;
+        }
+        .compare-box p { font-size: 0.85rem; opacity: 0.9; }
+
+        /* 서포트 설정 옵션 */
+        .support-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .support-option {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid #eee;
+        }
+        .support-option h5 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .support-option p { font-size: 0.9rem; color: #666; }
+
+        /* 트리 서포트 */
+        .tree-support {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #F4D03F;
+        }
+        .tree-support h4 { margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .tree-compare {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .tree-item { text-align: center; }
+        .tree-demo {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+        .tree-item .label { font-size: 0.9rem; color: #666; }
+
+        .summary-box { background: linear-gradient(135deg, #F4D03F 0%, #d4b435 100%); color: #333; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #fffde7; border-left: 4px solid #F4D03F; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #827717; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #F4D03F; color: #827717; }
+
+        @media (max-width: 600px) {
+            .compare-boxes, .support-options, .tree-compare { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 5</a><span>/</span><span style="color: #333;">토픽 07</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 5 · 토픽 07</span>
+            <h1>서포트를 어디에 붙일지 내가 정할 수 있어?</h1>
+            <p class="subtitle">수동 서포트 배치와 설정</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 자동 vs 수동</h2>
+            <div class="chat">
+                <div class="q">서포트를 내가 조절할 수 있어?</div>
+                <div class="a">
+                    <p><span class="highlight">물론!</span> 기본은 자동이지만, 수동으로 조절 가능해.</p>
+
+                    <div class="compare-visual">
+                        <h4>🏗️ 자동 vs 수동 서포트</h4>
+                        <div class="compare-boxes">
+                            <div class="compare-box">
+                                <h5>자동 서포트</h5>
+                                <div class="demo">
+                                    <div class="model-shape">
+                                        <div class="support-lines many"></div>
+                                    </div>
+                                </div>
+                                <p>슬라이서가 알아서 생성<br>과도할 수 있음</p>
+                            </div>
+                            <div class="compare-box">
+                                <h5>수동 서포트</h5>
+                                <div class="demo">
+                                    <div class="model-shape">
+                                        <div class="support-lines"></div>
+                                    </div>
+                                </div>
+                                <p>필요한 곳만 배치<br>재료 절약</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 서포트 설정</h2>
+            <div class="chat">
+                <div class="q">어떤 설정이 있어?</div>
+                <div class="a">
+                    <div class="support-options">
+                        <div class="support-option">
+                            <h5>🎯 서포트 위치</h5>
+                            <p><strong>Touching Buildplate</strong>: 바닥에서만<br>
+                            <strong>Everywhere</strong>: 모든 곳</p>
+                        </div>
+                        <div class="support-option">
+                            <h5">📐 오버행 각도</h5>
+                            <p>기본 45°. 이보다 가파른 곳에만 서포트 생성</p>
+                        </div>
+                        <div class="support-option">
+                            <h5">📏 서포트 밀도</h5>
+                            <p>낮을수록 재료 절약, 높을수록 안정적</p>
+                        </div>
+                        <div class="support-option">
+                            <h5">🔌 Z 거리</h5>
+                            <p>모델과 서포트 사이 간격. 제거 용이성 영향</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 트리 서포트</h2>
+            <div class="chat">
+                <div class="q">트리 서포트가 뭐야?</div>
+                <div class="a">
+                    <div class="tree-support">
+                        <h4>🌳 트리 서포트</h4>
+                        <div class="tree-compare">
+                            <div class="tree-item">
+                                <div class="tree-demo">
+                                    <span style="font-size: 3rem;">📊</span>
+                                </div>
+                                <div class="label"><strong>일반 서포트</strong><br>수직 기둥형</div>
+                            </div>
+                            <div class="tree-item">
+                                <div class="tree-demo">
+                                    <span style="font-size: 3rem;">🌳</span>
+                                </div>
+                                <div class="label"><strong>트리 서포트</strong><br>나뭇가지형</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4">💡 트리 서포트 장점</h4>
+                        <p><strong>재료 절약</strong>: 필요한 곳만 뻗어나감<br>
+                        <strong>제거 쉬움</strong>: 가지처럼 떼어냄<br>
+                        <strong>표면 보호</strong>: 접촉 면적 최소화</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 수동 배치 방법</h2>
+            <div class="chat">
+                <div class="q">수동으로 어떻게 해?</div>
+                <div class="a">
+                    <ol>
+                        <li><strong>서포트 블로커</strong>: 서포트 제외 영역 지정</li>
+                        <li><strong>서포트 인포서</strong>: 서포트 필수 영역 지정</li>
+                        <li><strong>페인트 브러시</strong>: 브러시로 직접 그리기</li>
+                    </ol>
+
+                    <p><span class="key-point">PrusaSlicer, OrcaSlicer</span>에서 페인트 서포트 가능!</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li>서포트는 <strong>자동/수동</strong> 모두 가능</li>
+                <li><strong>트리 서포트</strong>: 재료 절약, 제거 쉬움</li>
+                <li><strong>Touching Buildplate</strong>: 바닥 서포트만</li>
+                <li><strong>페인트 서포트</strong>로 정밀 조절</li>
+                <li>설정은 <strong>프리뷰로 확인</strong></li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4">🤔 다음 토픽 예고</h4>
+            <p>첫 층에 뭔가 더 붙이던데...<br><strong>"스커트, 브림, 래프트가 뭐야?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic06/">← 이전: 인필 설정</a>
+            <a href="../topic08/">다음: 스커트, 브림, 래프트 →</a>
+        </nav>
+    </div>
+</body>
+</html>

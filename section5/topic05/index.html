@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>속도 vs 품질 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #F4D03F; color: #333; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fffde7; border-left: 4px solid #F4D03F; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #827717; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #fffde7; padding: 2px 6px; border-radius: 4px; color: #827717; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 트레이드오프 시각화 */
+        .tradeoff-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .tradeoff-visual h4 { text-align: center; margin-bottom: 24px; }
+        .balance-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .balance-end {
+            text-align: center;
+            flex: 0 0 100px;
+        }
+        .balance-end .icon { font-size: 2.5rem; margin-bottom: 8px; }
+        .balance-slider {
+            flex: 1;
+            height: 24px;
+            background: linear-gradient(90deg, #4caf50 0%, #F4D03F 50%, #f44336 100%);
+            border-radius: 12px;
+            position: relative;
+        }
+        .slider-marker {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        /* 시간 단축 방법 */
+        .speed-tips {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .speed-tip {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid #eee;
+        }
+        .speed-tip h5 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            color: #333;
+        }
+        .speed-tip .effect {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+            font-size: 0.85rem;
+        }
+        .speed-tip .time-save { color: #4caf50; font-weight: 600; }
+        .speed-tip .quality-loss { color: #f44336; font-size: 0.8rem; }
+
+        /* 비교 예시 */
+        .compare-example {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .compare-example h4 { margin-bottom: 16px; }
+        .compare-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .compare-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .compare-row .setting { flex: 1; font-weight: 500; }
+        .compare-row .time { width: 80px; text-align: center; color: #F4D03F; font-weight: 600; }
+        .compare-row .quality { width: 80px; text-align: center; }
+
+        .summary-box { background: linear-gradient(135deg, #F4D03F 0%, #d4b435 100%); color: #333; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #fffde7; border-left: 4px solid #F4D03F; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #827717; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #F4D03F; color: #827717; }
+
+        @media (max-width: 600px) {
+            .speed-tips { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 5</a><span>/</span><span style="color: #333;">토픽 05</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 5 · 토픽 05</span>
+            <h1>"예상 시간: 4시간 32분" - 이거 줄일 수 있어?</h1>
+            <p class="subtitle">속도와 품질의 트레이드오프</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 속도 vs 품질</h2>
+            <div class="chat">
+                <div class="q">출력 시간 줄이면 어떻게 돼?</div>
+                <div class="a">
+                    <p><span class="highlight">빠르게 하면 품질이 떨어져!</span> 반대도 마찬가지.</p>
+
+                    <div class="tradeoff-visual">
+                        <h4>⚖️ 속도와 품질의 균형</h4>
+                        <div class="balance-bar">
+                            <div class="balance-end">
+                                <div class="icon">✨</div>
+                                <span>고품질<br>느림</span>
+                            </div>
+                            <div class="balance-slider">
+                                <div class="slider-marker">⚖️</div>
+                            </div>
+                            <div class="balance-end">
+                                <div class="icon">⚡</div>
+                                <span>저품질<br>빠름</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>3D 프린팅의 <span class="key-point">기본 법칙</span>이야.<br>
+                    목적에 맞게 조절하는 게 핵심!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 시간 단축 방법</h2>
+            <div class="chat">
+                <div class="q">구체적으로 어떻게 줄여?</div>
+                <div class="a">
+                    <div class="speed-tips">
+                        <div class="speed-tip">
+                            <h5>📏 레이어 높이 ↑</h5>
+                            <p>0.2mm → 0.3mm</p>
+                            <div class="effect">
+                                <span class="time-save">-30% 시간</span>
+                                <span class="quality-loss">표면 거칠어짐</span>
+                            </div>
+                        </div>
+                        <div class="speed-tip">
+                            <h5>🚀 출력 속도 ↑</h5>
+                            <p>50mm/s → 80mm/s</p>
+                            <div class="effect">
+                                <span class="time-save">-20% 시간</span>
+                                <span class="quality-loss">디테일 감소</span>
+                            </div>
+                        </div>
+                        <div class="speed-tip">
+                            <h5">🔲 인필 ↓</h5>
+                            <p>20% → 10%</p>
+                            <div class="effect">
+                                <span class="time-save">-15% 시간</span>
+                                <span class="quality-loss">강도 감소</span>
+                            </div>
+                        </div>
+                        <div class="speed-tip">
+                            <h5">🏗️ 서포트 최소화</h5>
+                            <p>모델 방향 조절</p>
+                            <div class="effect">
+                                <span class="time-save">-10~50% 시간</span>
+                                <span class="quality-loss">제약 있음</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 실제 비교</h2>
+            <div class="chat">
+                <div class="q">얼마나 차이나?</div>
+                <div class="a">
+                    <div class="compare-example">
+                        <h4>📊 같은 모델, 다른 설정</h4>
+                        <div class="compare-rows">
+                            <div class="compare-row">
+                                <span class="setting">Fine (0.1mm)</span>
+                                <span class="time">8h 15m</span>
+                                <span class="quality">⭐⭐⭐</span>
+                            </div>
+                            <div class="compare-row">
+                                <span class="setting">Standard (0.2mm)</span>
+                                <span class="time">4h 32m</span>
+                                <span class="quality">⭐⭐</span>
+                            </div>
+                            <div class="compare-row">
+                                <span class="setting">Fast (0.3mm)</span>
+                                <span class="time">2h 48m</span>
+                                <span class="quality">⭐</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4">💡 추천 전략</h4>
+                        <p><strong>테스트/시제품</strong>: Fast로 빠르게 확인<br>
+                        <strong>최종 출력</strong>: Standard 또는 Fine<br>
+                        <strong>전시용</strong>: Fine + 후가공</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>속도 ↑ = 품질 ↓</strong> (반대도 마찬가지)</li>
+                <li>레이어 높이가 <strong>가장 큰 영향</strong></li>
+                <li>테스트는 <strong>Fast</strong>, 최종은 <strong>Standard</strong></li>
+                <li>서포트 줄이면 <strong>시간 크게 단축</strong></li>
+                <li><strong>목적에 맞게</strong> 설정 선택</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>인필 설정이 뭔데?<br><strong>"15%만 채워도 튼튼하다고?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic04/">← 이전: 프리셋 설정</a>
+            <a href="../topic06/">다음: 인필 설정 →</a>
+        </nav>
+    </div>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스커트, 브림, 래프트 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #F4D03F; color: #333; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fffde7; border-left: 4px solid #F4D03F; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #827717; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #fffde7; padding: 2px 6px; border-radius: 4px; color: #827717; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 3가지 옵션 카드 */
+        .adhesion-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .adhesion-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            border: 2px solid #eee;
+            transition: all 0.3s;
+        }
+        .adhesion-card:hover {
+            border-color: #F4D03F;
+            transform: translateY(-4px);
+        }
+        .adhesion-card .demo {
+            height: 100px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+        .model-base {
+            width: 50px;
+            height: 50px;
+            background: #667eea;
+            border-radius: 4px;
+        }
+        .skirt-demo {
+            position: relative;
+        }
+        .skirt-demo::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: -20px;
+            width: 90px;
+            height: 3px;
+            background: #ff9800;
+            border-radius: 2px;
+        }
+        .brim-demo {
+            position: relative;
+        }
+        .brim-demo .model-base::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: -15px;
+            width: 80px;
+            height: 3px;
+            background: #ff9800;
+            border-radius: 2px;
+        }
+        .raft-demo {
+            position: relative;
+        }
+        .raft-demo .model-base {
+            position: relative;
+            top: -10px;
+        }
+        .raft-demo::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: -15px;
+            width: 80px;
+            height: 10px;
+            background: #ff9800;
+            border-radius: 2px;
+        }
+        .adhesion-card h5 { margin-bottom: 8px; }
+        .adhesion-card .desc { font-size: 0.85rem; color: #666; }
+
+        /* 비교 테이블 */
+        .compare-table {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .compare-table table { width: 100%; border-collapse: collapse; }
+        .compare-table th, .compare-table td {
+            padding: 14px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+        .compare-table th { background: #f8f9fa; }
+        .compare-table td:first-child { text-align: left; font-weight: 500; }
+
+        /* 언제 쓸까 */
+        .when-to-use {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .when-to-use h4 { text-align: center; margin-bottom: 20px; }
+        .use-cases {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .use-case {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(255,255,255,0.1);
+            padding: 16px;
+            border-radius: 12px;
+        }
+        .use-case .situation { flex: 1; }
+        .use-case .recommend {
+            background: #F4D03F;
+            color: #333;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .summary-box { background: linear-gradient(135deg, #F4D03F 0%, #d4b435 100%); color: #333; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #fffde7; border-left: 4px solid #F4D03F; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #827717; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #F4D03F; color: #827717; }
+
+        @media (max-width: 600px) {
+            .adhesion-cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 5</a><span>/</span><span style="color: #333;">토픽 08</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 5 · 토픽 08</span>
+            <h1>첫 층에 "치마"를 두르는 이유가 뭐야?</h1>
+            <p class="subtitle">스커트, 브림, 래프트 이해하기</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 베드 접착 도우미</h2>
+            <div class="chat">
+                <div class="q">첫 층에 뭔가 더 붙어있던데?</div>
+                <div class="a">
+                    <p><span class="highlight">베드 접착</span>을 돕는 옵션들이야!</p>
+
+                    <div class="adhesion-cards">
+                        <div class="adhesion-card">
+                            <div class="demo">
+                                <div class="skirt-demo">
+                                    <div class="model-base"></div>
+                                </div>
+                            </div>
+                            <h5>👗 Skirt (스커트)</h5>
+                            <div class="desc">모델 주위를 한 바퀴<br>프라임용</div>
+                        </div>
+                        <div class="adhesion-card">
+                            <div class="demo">
+                                <div class="brim-demo">
+                                    <div class="model-base"></div>
+                                </div>
+                            </div>
+                            <h5">🎩 Brim (브림)</h5>
+                            <div class="desc">모델에 연결된 테두리<br>접착력 UP</div>
+                        </div>
+                        <div class="adhesion-card">
+                            <div class="demo">
+                                <div class="raft-demo">
+                                    <div class="model-base"></div>
+                                </div>
+                            </div>
+                            <h5">🛹 Raft (래프트)</h5>
+                            <div class="desc">모델 아래 전체 판<br>최강 접착</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 비교</h2>
+            <div class="chat">
+                <div class="q">뭐가 다른데?</div>
+                <div class="a">
+                    <div class="compare-table">
+                        <table>
+                            <tr>
+                                <th>옵션</th>
+                                <th>접착력</th>
+                                <th>재료</th>
+                                <th>제거</th>
+                            </tr>
+                            <tr>
+                                <td>Skirt</td>
+                                <td>없음</td>
+                                <td>최소</td>
+                                <td>쉬움</td>
+                            </tr>
+                            <tr>
+                                <td>Brim</td>
+                                <td>중간</td>
+                                <td>약간</td>
+                                <td>보통</td>
+                            </tr>
+                            <tr>
+                                <td>Raft</td>
+                                <td>강함</td>
+                                <td>많음</td>
+                                <td>어려움</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4">💡 스커트의 진짜 목적</h4>
+                        <p>접착용이 아니라 <strong>프라이밍</strong>용!<br>
+                        노즐에 남은 필라멘트를 빼고 압출 상태를 확인해.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 언제 쓸까?</h2>
+            <div class="chat">
+                <div class="q">어떤 상황에 뭘 써?</div>
+                <div class="a">
+                    <div class="when-to-use">
+                        <h4">🎯 상황별 추천</h4>
+                        <div class="use-cases">
+                            <div class="use-case">
+                                <span class="situation">일반적인 모델</span>
+                                <span class="recommend">Skirt</span>
+                            </div>
+                            <div class="use-case">
+                                <span class="situation">바닥 면적이 좁은 모델</span>
+                                <span class="recommend">Brim</span>
+                            </div>
+                            <div class="use-case">
+                                <span class="situation">가늘고 긴 모델</span>
+                                <span class="recommend">Brim</span>
+                            </div>
+                            <div class="use-case">
+                                <span class="situation">베드 레벨링 불안정</span>
+                                <span class="recommend">Raft</span>
+                            </div>
+                            <div class="use-case">
+                                <span class="situation">ABS 등 수축 심한 재료</span>
+                                <span class="recommend">Brim/Raft</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p><span class="key-point">대부분 Skirt로 충분</span>하고,<br>
+                    첫 층이 자꾸 떨어지면 Brim을 써봐!</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>Skirt</strong>: 프라이밍용, 접착 안 함</li>
+                <li><strong>Brim</strong>: 테두리, 접착력 강화</li>
+                <li><strong>Raft</strong>: 받침판, 최강 접착</li>
+                <li>대부분 <strong>Skirt</strong>면 충분</li>
+                <li>접착 문제시 <strong>Brim</strong> 시도</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4">🤔 다음 토픽 예고</h4>
+            <p>출력 전에 확인하고 싶어!<br><strong>"미리보기로 문제를 발견할 수 있다고?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic07/">← 이전: 수동 서포트</a>
+            <a href="../topic09/">다음: 프리뷰 분석 →</a>
+        </nav>
+    </div>
+</body>
+</html>

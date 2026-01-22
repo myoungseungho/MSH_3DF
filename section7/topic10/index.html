@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>프로젝트 아이디어 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #778BEB; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #f5f6fd; border-left: 4px solid #778BEB; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #4a5180; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #f5f6fd; padding: 2px 6px; border-radius: 4px; color: #4a5180; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 카테고리 그리드 */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .category-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid #eee;
+            transition: border-color 0.3s;
+        }
+        .category-card:hover {
+            border-color: #778BEB;
+        }
+        .category-card .icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .category-card h5 { margin-bottom: 8px; color: #333; }
+        .category-card ul {
+            font-size: 0.85rem;
+            color: #666;
+            padding-left: 16px;
+        }
+        .category-card li { margin-bottom: 4px; }
+
+        /* 난이도별 프로젝트 */
+        .difficulty-section {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .difficulty-section h4 { text-align: center; margin-bottom: 24px; }
+        .difficulty-levels {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .difficulty-level {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 16px 20px;
+        }
+        .difficulty-level h5 {
+            color: #778BEB;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .difficulty-level p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* 인기 프로젝트 */
+        .popular-projects {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .project-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid #eee;
+            text-align: center;
+        }
+        .project-card .icon { font-size: 2rem; margin-bottom: 8px; }
+        .project-card h5 { margin-bottom: 4px; font-size: 0.9rem; }
+        .project-card .stars { color: #778BEB; font-size: 0.8rem; }
+
+        /* 다운로드 사이트 */
+        .site-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .site-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .site-card .icon {
+            font-size: 2rem;
+            width: 50px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .site-card .info h5 { margin-bottom: 4px; }
+        .site-card .info p { font-size: 0.85rem; color: #666; }
+        .site-card .tag {
+            margin-left: auto;
+            padding: 4px 12px;
+            background: #f5f6fd;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: #4a5180;
+        }
+
+        .summary-box { background: linear-gradient(135deg, #778BEB 0%, #6574d4 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #f5f6fd; border-left: 4px solid #778BEB; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #4a5180; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #778BEB; color: #4a5180; }
+
+        /* 완료 축하 박스 */
+        .congrats-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            color: white;
+            text-align: center;
+        }
+        .congrats-box .trophy { font-size: 4rem; margin-bottom: 16px; }
+        .congrats-box h3 { font-size: 1.5rem; margin-bottom: 12px; }
+        .congrats-box p { opacity: 0.9; }
+
+        @media (max-width: 600px) {
+            .category-grid, .popular-projects { grid-template-columns: 1fr; }
+            .site-card { flex-direction: column; text-align: center; }
+            .site-card .tag { margin: 8px 0 0 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 7</a><span>/</span><span style="color: #333;">토픽 10</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 7 · 토픽 10</span>
+            <h1>이제 뭘 만들어볼까?</h1>
+            <p class="subtitle">실용적인 프로젝트 아이디어</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 카테고리별 아이디어</h2>
+            <div class="chat">
+                <div class="q">뭘 출력하면 좋을까?</div>
+                <div class="a">
+                    <div class="category-grid">
+                        <div class="category-card">
+                            <div class="icon">🏠</div>
+                            <h5>생활용품</h5>
+                            <ul>
+                                <li>케이블 정리 클립</li>
+                                <li>칫솔 홀더</li>
+                                <li>리모컨 거치대</li>
+                                <li>열쇠 정리함</li>
+                            </ul>
+                        </div>
+                        <div class="category-card">
+                            <div class="icon">🔧</div>
+                            <h5>수리/교체 부품</h5>
+                            <ul>
+                                <li>가전제품 손잡이</li>
+                                <li>가구 캡/다리</li>
+                                <li>창문 걸쇠</li>
+                                <li>서랍 손잡이</li>
+                            </ul>
+                        </div>
+                        <div class="category-card">
+                            <div class="icon">🎮</div>
+                            <h5>취미/피규어</h5>
+                            <ul>
+                                <li>게임 컨트롤러 스탠드</li>
+                                <li>미니어처 피규어</li>
+                                <li>보드게임 오거나이저</li>
+                                <li>코스프레 소품</li>
+                            </ul>
+                        </div>
+                        <div class="category-card">
+                            <div class="icon">💼</div>
+                            <h5>사무/데스크</h5>
+                            <ul>
+                                <li>펜 홀더</li>
+                                <li>노트북 스탠드</li>
+                                <li>케이블 관리대</li>
+                                <li>명함 홀더</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <p><span class="highlight">실용적인 것</span>부터 시작하면<br>
+                    3D 프린팅의 진가를 바로 느낄 수 있어!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 난이도별 추천</h2>
+            <div class="chat">
+                <div class="q">어떤 게 쉬워?</div>
+                <div class="a">
+                    <div class="difficulty-section">
+                        <h4>🎯 난이도별 프로젝트</h4>
+                        <div class="difficulty-levels">
+                            <div class="difficulty-level">
+                                <h5>⭐ 입문 (첫 출력)</h5>
+                                <p>캘리브레이션 큐브, Benchy, 케이블 클립, 키캡</p>
+                            </div>
+                            <div class="difficulty-level">
+                                <h5>⭐⭐ 초급</h5>
+                                <p>스마트폰 거치대, 화분, 수납함, 도어스토퍼</p>
+                            </div>
+                            <div class="difficulty-level">
+                                <h5>⭐⭐⭐ 중급</h5>
+                                <p>기어 메커니즘, 관절 피규어, 스위치 커버</p>
+                            </div>
+                            <div class="difficulty-level">
+                                <h5>⭐⭐⭐⭐ 고급</h5>
+                                <p>코스프레 헬멧, 대형 분할 출력, 기능성 도구</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 성장 순서</h4>
+                        <p><strong>작은 것 → 큰 것</strong><br>
+                        <strong>단순한 것 → 복잡한 것</strong><br>
+                        단계별로 실력을 쌓아가자!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 인기 프로젝트 TOP 9</h2>
+            <div class="chat">
+                <div class="q">다들 뭘 많이 만들어?</div>
+                <div class="a">
+                    <div class="popular-projects">
+                        <div class="project-card">
+                            <div class="icon">🚤</div>
+                            <h5>3DBenchy</h5>
+                            <div class="stars">⭐⭐⭐⭐⭐</div>
+                        </div>
+                        <div class="project-card">
+                            <div class="icon">📱</div>
+                            <h5>폰 스탠드</h5>
+                            <div class="stars">⭐⭐⭐⭐⭐</div>
+                        </div>
+                        <div class="project-card">
+                            <div class="icon">🔌</div>
+                            <h5>케이블 클립</h5>
+                            <div class="stars">⭐⭐⭐⭐⭐</div>
+                        </div>
+                        <div class="project-card">
+                            <div class="icon">🎧</div>
+                            <h5>헤드폰 스탠드</h5>
+                            <div class="stars">⭐⭐⭐⭐</div>
+                        </div>
+                        <div class="project-card">
+                            <div class="icon">🌱</div>
+                            <h5>미니 화분</h5>
+                            <div class="stars">⭐⭐⭐⭐</div>
+                        </div>
+                        <div class="project-card">
+                            <div class="icon">🔧</div>
+                            <h5>공구 홀더</h5>
+                            <div class="stars">⭐⭐⭐⭐</div>
+                        </div>
+                        <div class="project-card">
+                            <div class="icon">🎲</div>
+                            <h5>주사위 타워</h5>
+                            <div class="stars">⭐⭐⭐</div>
+                        </div>
+                        <div class="project-card">
+                            <div class="icon">🐉</div>
+                            <h5>관절 드래곤</h5>
+                            <div class="stars">⭐⭐⭐</div>
+                        </div>
+                        <div class="project-card">
+                            <div class="icon">🎭</div>
+                            <h5>마스크/헬멧</h5>
+                            <div class="stars">⭐⭐</div>
+                        </div>
+                    </div>
+
+                    <p><span class="key-point">관절 드래곤(Articulated Dragon)</span>은<br>
+                    Print-in-Place 기술의 대표작!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 모델 다운로드 사이트</h2>
+            <div class="chat">
+                <div class="q">어디서 찾아?</div>
+                <div class="a">
+                    <div class="site-cards">
+                        <div class="site-card">
+                            <div class="icon">🌐</div>
+                            <div class="info">
+                                <h5>Thingiverse</h5>
+                                <p>가장 큰 무료 모델 커뮤니티</p>
+                            </div>
+                            <span class="tag">무료</span>
+                        </div>
+                        <div class="site-card">
+                            <div class="icon">🎨</div>
+                            <div class="info">
+                                <h5>Printables</h5>
+                                <p>Prusa 운영, 깔끔한 UI</p>
+                            </div>
+                            <span class="tag">무료</span>
+                        </div>
+                        <div class="site-card">
+                            <div class="icon">🏪</div>
+                            <div class="info">
+                                <h5>Cults3D</h5>
+                                <p>무료 + 유료 혼합</p>
+                            </div>
+                            <span class="tag">무료/유료</span>
+                        </div>
+                        <div class="site-card">
+                            <div class="icon">🛒</div>
+                            <div class="info">
+                                <h5>MyMiniFactory</h5>
+                                <p>고퀄리티 피규어, 미니어처</p>
+                            </div>
+                            <span class="tag">유료</span>
+                        </div>
+                        <div class="site-card">
+                            <div class="icon">🔍</div>
+                            <div class="info">
+                                <h5>Thangs</h5>
+                                <p>AI 기반 3D 모델 검색</p>
+                            </div>
+                            <span class="tag">무료</span>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 검색 팁</h4>
+                        <p>"<strong>물건 이름 + STL</strong>" 또는<br>
+                        "<strong>물건 이름 + 3D print</strong>"로 검색!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 프로젝트 아이디어 요약</h3>
+            <ul>
+                <li><strong>실용품</strong>: 케이블 클립, 거치대, 정리함</li>
+                <li><strong>수리 부품</strong>: 교체 부품, 손잡이, 캡</li>
+                <li><strong>취미</strong>: 피규어, 코스프레, 보드게임</li>
+                <li><strong>사이트</strong>: Thingiverse, Printables, Cults3D</li>
+                <li>난이도 <strong>단계별로 도전</strong>하기!</li>
+            </ul>
+        </div>
+
+        <div class="congrats-box">
+            <div class="trophy">🏆</div>
+            <h3>축하합니다!</h3>
+            <p>3D 프린터 완전 정복 커리큘럼을<br>
+            모두 완료하셨습니다!<br><br>
+            이제 당신만의 작품을 만들어보세요! 🎉</p>
+        </div>
+
+        <div class="insight-box">
+            <h4>🚀 다음 단계</h4>
+            <p>이제 <strong>직접 모델링</strong>에 도전해보세요!<br>
+            Tinkercad, Fusion 360으로 나만의 디자인을!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic09/">← 이전: 레진 프린터</a>
+            <a href="../../">홈으로 →</a>
+        </nav>
+    </div>
+</body>
+</html>

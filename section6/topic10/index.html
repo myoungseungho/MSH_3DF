@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>후처리 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #DDA0DD; color: #333; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fdf4fd; border-left: 4px solid #DDA0DD; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #8b5a8b; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #fdf4fd; padding: 2px 6px; border-radius: 4px; color: #8b5a8b; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 후처리 단계 */
+        .process-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .process-visual h4 { text-align: center; margin-bottom: 20px; }
+        .process-steps {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .process-step {
+            text-align: center;
+            padding: 16px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            min-width: 100px;
+        }
+        .process-step .icon { font-size: 2rem; margin-bottom: 8px; }
+        .process-step .label { font-size: 0.85rem; }
+        .process-arrow { font-size: 1.5rem; color: #DDA0DD; align-self: center; }
+
+        /* 사포질 가이드 */
+        .sanding-guide {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .grit-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #eee;
+        }
+        .grit-card .grit {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #DDA0DD;
+            margin-bottom: 8px;
+        }
+        .grit-card h5 { margin-bottom: 8px; }
+        .grit-card p { font-size: 0.85rem; color: #666; }
+
+        /* 도색 카드 */
+        .paint-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .paint-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid #eee;
+        }
+        .paint-card h5 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .paint-card p { font-size: 0.9rem; color: #666; margin-bottom: 8px; }
+        .paint-card .tip {
+            padding: 8px 12px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #2e7d32;
+        }
+
+        /* 섹션 완료 */
+        .section-complete {
+            background: linear-gradient(135deg, #DDA0DD 0%, #ba8fba 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            color: #333;
+            text-align: center;
+        }
+        .section-complete .emoji { font-size: 4rem; margin-bottom: 16px; }
+        .section-complete h3 { font-size: 1.5rem; margin-bottom: 12px; }
+
+        .summary-box { background: linear-gradient(135deg, #DDA0DD 0%, #ba8fba 100%); color: #333; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #fdf4fd; border-left: 4px solid #DDA0DD; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #8b5a8b; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #DDA0DD; color: #8b5a8b; }
+
+        @media (max-width: 600px) {
+            .sanding-guide, .paint-cards { grid-template-columns: 1fr; }
+            .process-steps { flex-direction: column; align-items: center; }
+            .process-arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 6</a><span>/</span><span style="color: #333;">토픽 10</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 6 · 토픽 10</span>
+            <h1>성공! 근데 표면이 거칠어... 후처리는 어떻게?</h1>
+            <p class="subtitle">사포질, 필러, 도색 기초</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 후처리 단계</h2>
+            <div class="chat">
+                <div class="q">출력 끝나면 뭐 해?</div>
+                <div class="a">
+                    <div class="process-visual">
+                        <h4>🔧 후처리 워크플로우</h4>
+                        <div class="process-steps">
+                            <div class="process-step">
+                                <div class="icon">✂️</div>
+                                <div class="label">서포트<br>제거</div>
+                            </div>
+                            <div class="process-arrow">→</div>
+                            <div class="process-step">
+                                <div class="icon">📄</div>
+                                <div class="label">사포질</div>
+                            </div>
+                            <div class="process-arrow">→</div>
+                            <div class="process-step">
+                                <div class="icon">🧴</div>
+                                <div class="label">필러<br>(선택)</div>
+                            </div>
+                            <div class="process-arrow">→</div>
+                            <div class="process-step">
+                                <div class="icon">🎨</div>
+                                <div class="label">도색<br>(선택)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p><span class="highlight">용도에 따라</span> 후처리 정도가 달라!<br>
+                    기능성 부품은 서포트 제거만, 전시용은 도색까지!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 사포질</h2>
+            <div class="chat">
+                <div class="q">어떤 사포를 써?</div>
+                <div class="a">
+                    <div class="sanding-guide">
+                        <div class="grit-card">
+                            <div class="grit">#120~180</div>
+                            <h5>거친 단계</h5>
+                            <p>서포트 자국, 큰 돌출부 제거</p>
+                        </div>
+                        <div class="grit-card">
+                            <div class="grit">#320~400</div>
+                            <h5>중간 단계</h5>
+                            <p>층 선 다듬기</p>
+                        </div>
+                        <div class="grit-card">
+                            <div class="grit">#600~1000</div>
+                            <h5>마무리 단계</h5>
+                            <p>매끈한 표면 완성</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 사포질 팁</h4>
+                        <p><strong>물 사포질</strong>이 효과적!<br>
+                        물에 적셔서 갈면 먼지도 적고 표면도 더 매끈해져.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 필러</h2>
+            <div class="chat">
+                <div class="q">층 선이 안 사라져!</div>
+                <div class="a">
+                    <p><span class="highlight">필러</span>로 빈 공간을 메워줘!</p>
+
+                    <ul>
+                        <li><strong>스프레이 필러</strong>: 얇게 여러 번 뿌리기</li>
+                        <li><strong>퍼티</strong>: 큰 틈, 서포트 자국 메우기</li>
+                        <li><strong>XTC-3D</strong>: 에폭시 코팅 (광택 마감)</li>
+                    </ul>
+
+                    <p>필러 바르고 <span class="key-point">건조 후 다시 사포질!</span><br>
+                    이 과정을 반복하면 층 선이 사라져.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 도색</h2>
+            <div class="chat">
+                <div class="q">색칠은 어떻게?</div>
+                <div class="a">
+                    <div class="paint-cards">
+                        <div class="paint-card">
+                            <h5>🎨 아크릴 물감</h5>
+                            <p>붓 도색, 저렴하고 접근성 좋음</p>
+                            <div class="tip">💡 프라이머 뿌린 후 도색하면 접착력 UP</div>
+                        </div>
+                        <div class="paint-card">
+                            <h5>🌫️ 스프레이</h5>
+                            <p>균일한 마감, 빠른 작업</p>
+                            <div class="tip">💡 20~30cm 거리에서 얇게 여러 번</div>
+                        </div>
+                        <div class="paint-card">
+                            <h5>✨ 마감 코팅</h5>
+                            <p>광택/무광 마감, 보호층 역할</p>
+                            <div class="tip">💡 도색 완료 후 클리어 코트 추천</div>
+                        </div>
+                        <div class="paint-card">
+                            <h5>🖌️ 에어브러시</h5>
+                            <p>프로급 마감, 그라데이션 가능</p>
+                            <div class="tip">💡 입문용은 저렴한 세트로 시작</div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>⚠️ 도색 전 필수</h4>
+                        <p>1. 기름기 제거 (IPA 닦기)<br>
+                        2. <strong>프라이머</strong> 도포 (회색 권장)<br>
+                        3. 완전 건조 후 도색</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 후처리 핵심 정리</h3>
+            <ul>
+                <li><strong>서포트 제거</strong>: 니퍼, 칼로 깔끔하게</li>
+                <li><strong>사포질</strong>: 거친 것 → 고운 것 순서</li>
+                <li><strong>필러</strong>: 층 선 메우기 (선택)</li>
+                <li><strong>도색</strong>: 프라이머 필수, 얇게 여러 번</li>
+                <li>용도에 맞게 <strong>후처리 수준</strong> 결정</li>
+            </ul>
+        </div>
+
+        <div class="section-complete">
+            <div class="emoji">🎊</div>
+            <h3>섹션 6 완료!</h3>
+            <p>이제 첫 출력을 마스터했어!<br>다음 섹션에서는 "트러블슈팅"을 더 깊이 배울 거야!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic09/">← 이전: 스트링잉 해결</a>
+            <a href="../../section7/">다음 섹션: 트러블슈팅 →</a>
+        </nav>
+    </div>
+</body>
+</html>

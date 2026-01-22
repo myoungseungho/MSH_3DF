@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TPU 출력 노하우 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #778BEB; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #f5f6fd; border-left: 4px solid #778BEB; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #4a5180; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #f5f6fd; padding: 2px 6px; border-radius: 4px; color: #4a5180; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* TPU 특성 시각화 */
+        .tpu-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+            text-align: center;
+        }
+        .tpu-visual h4 { margin-bottom: 20px; }
+        .flex-demo {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 20px;
+        }
+        .flex-item {
+            text-align: center;
+        }
+        .flex-item .icon { font-size: 3rem; margin-bottom: 8px; }
+        .flex-item .label { font-size: 0.85rem; }
+
+        /* 설정 카드 */
+        .setting-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .setting-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid #eee;
+        }
+        .setting-card h5 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .setting-card .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #778BEB;
+            margin-bottom: 8px;
+        }
+        .setting-card p { font-size: 0.85rem; color: #666; }
+
+        /* 주의사항 */
+        .warning-box {
+            background: #fff3e0;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #ffb74d;
+        }
+        .warning-box h4 {
+            color: #e65100;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .warning-box ul {
+            padding-left: 20px;
+        }
+        .warning-box li {
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        .summary-box { background: linear-gradient(135deg, #778BEB 0%, #6574d4 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #f5f6fd; border-left: 4px solid #778BEB; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #4a5180; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #778BEB; color: #4a5180; }
+
+        @media (max-width: 600px) {
+            .setting-cards { grid-template-columns: 1fr; }
+            .flex-demo { flex-direction: column; gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 7</a><span>/</span><span style="color: #333;">토픽 03</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 7 · 토픽 03</span>
+            <h1>유연한 재료로 폰케이스 만들 수 있다고?</h1>
+            <p class="subtitle">TPU 출력 노하우</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: TPU란?</h2>
+            <div class="chat">
+                <div class="q">TPU가 뭐야?</div>
+                <div class="a">
+                    <div class="tpu-visual">
+                        <h4>🤸 TPU (Thermoplastic Polyurethane)</h4>
+                        <div class="flex-demo">
+                            <div class="flex-item">
+                                <div class="icon">📱</div>
+                                <div class="label">폰케이스</div>
+                            </div>
+                            <div class="flex-item">
+                                <div class="icon">👟</div>
+                                <div class="label">신발 깔창</div>
+                            </div>
+                            <div class="flex-item">
+                                <div class="icon">🎮</div>
+                                <div class="label">컨트롤러 그립</div>
+                            </div>
+                        </div>
+                        <p>고무처럼 유연한 필라멘트!</p>
+                    </div>
+
+                    <p><span class="highlight">Shore 경도</span>로 유연함 정도가 달라:<br>
+                    95A (단단함) ~ 85A (말랑함) ~ 70A (젤리)</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: TPU 출력 설정</h2>
+            <div class="chat">
+                <div class="q">어떻게 설정해?</div>
+                <div class="a">
+                    <div class="setting-cards">
+                        <div class="setting-card">
+                            <h5>🚀 출력 속도</h5>
+                            <div class="value">20~30mm/s</div>
+                            <p>PLA의 절반 이하로! 너무 빠르면 말림</p>
+                        </div>
+                        <div class="setting-card">
+                            <h5">🌡️ 노즐 온도</h5>
+                            <div class="value">220~240°C</div>
+                            <p>브랜드마다 다름, 롤에 표기 확인</p>
+                        </div>
+                        <div class="setting-card">
+                            <h5">⏪ 리트랙션</h5>
+                            <div class="value">최소 or OFF</div>
+                            <p>Direct Drive: 0~2mm, Bowden: 사용 주의</p>
+                        </div>
+                        <div class="setting-card">
+                            <h5">📊 Flow Rate</h5>
+                            <div class="value">100~105%</div>
+                            <p>압출량 살짝 늘려주면 접착 향상</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 Direct Drive 추천!</h4>
+                        <p>TPU는 <strong>Direct Drive</strong> 익스트루더가 유리해!<br>
+                        Bowden 튜브에서 유연한 필라멘트가 꼬일 수 있거든.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 주의사항</h2>
+            <div class="chat">
+                <div class="q">뭘 조심해야 해?</div>
+                <div class="a">
+                    <div class="warning-box">
+                        <h4>⚠️ TPU 출력 주의사항</h4>
+                        <ul>
+                            <li><strong>속도 과속 금지</strong>: 익스트루더에서 필라멘트 말림</li>
+                            <li><strong>리트랙션 최소화</strong>: 잦은 리트랙션 = 막힘 원인</li>
+                            <li><strong>팬 세기 조절</strong>: 너무 세면 층간 접착 약해짐</li>
+                            <li><strong>베드 접착</strong>: 마스킹 테이프나 딱풀 권장</li>
+                            <li><strong>첫 층 느리게</strong>: 15~20mm/s로 안정적 시작</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: TPU 추천 프로젝트</h2>
+            <div class="chat">
+                <div class="q">뭘 만들어볼까?</div>
+                <div class="a">
+                    <ul>
+                        <li><strong>폰케이스</strong>: 범퍼, 커스텀 디자인</li>
+                        <li><strong>시계 밴드</strong>: 손목에 맞게 맞춤 제작</li>
+                        <li><strong>도어 스토퍼</strong>: 문에 끼우는 완충재</li>
+                        <li><strong>케이블 보호대</strong>: 충전 케이블 끝 보강</li>
+                        <li><strong>키캡 댐퍼</strong>: 키보드 소음 줄이기</li>
+                    </ul>
+
+                    <p><span class="key-point">Thingiverse</span>에서 "TPU" 검색하면<br>
+                    수많은 무료 모델을 찾을 수 있어!</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 TPU 출력 핵심</h3>
+            <ul>
+                <li><strong>속도</strong>: 20~30mm/s (느리게!)</li>
+                <li><strong>리트랙션</strong>: 최소 또는 OFF</li>
+                <li><strong>온도</strong>: 220~240°C</li>
+                <li><strong>Direct Drive</strong> 익스트루더 권장</li>
+                <li>Shore 경도로 <strong>유연함 정도</strong> 확인</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>한 번에 여러 색깔을 출력하고 싶어!<br><strong>"멀티컬러 출력"</strong>을 알아보자!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic02/">← 이전: 다양한 재료</a>
+            <a href="../topic04/">다음: 멀티컬러 →</a>
+        </nav>
+    </div>
+</body>
+</html>

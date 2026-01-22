@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>레진 입문 가이드 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #778BEB; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #f5f6fd; border-left: 4px solid #778BEB; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #4a5180; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #f5f6fd; padding: 2px 6px; border-radius: 4px; color: #4a5180; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* FDM vs 레진 비교 */
+        .compare-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .compare-visual h4 { text-align: center; margin-bottom: 20px; }
+        .compare-boxes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .compare-box {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+        }
+        .compare-box .icon { font-size: 3rem; margin-bottom: 12px; }
+        .compare-box h5 { color: #778BEB; margin-bottom: 8px; }
+        .compare-box p { font-size: 0.85rem; opacity: 0.9; }
+
+        /* 레진 작업 흐름 */
+        .workflow-box {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #778BEB;
+        }
+        .workflow-box h4 { margin-bottom: 16px; }
+        .workflow-steps {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .workflow-step {
+            text-align: center;
+            padding: 12px;
+        }
+        .workflow-step .icon { font-size: 2rem; margin-bottom: 8px; }
+        .workflow-step .label { font-size: 0.8rem; color: #666; }
+        .workflow-arrow { font-size: 1.5rem; color: #778BEB; align-self: center; }
+
+        /* 안전 경고 */
+        .safety-box {
+            background: #ffebee;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #ef5350;
+        }
+        .safety-box h4 {
+            color: #c62828;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .safety-box ul {
+            padding-left: 20px;
+        }
+        .safety-box li {
+            margin-bottom: 8px;
+            color: #555;
+        }
+
+        /* 추천 장비 */
+        .gear-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .gear-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid #eee;
+            text-align: center;
+        }
+        .gear-card .icon { font-size: 2rem; margin-bottom: 8px; }
+        .gear-card h5 { margin-bottom: 4px; }
+        .gear-card p { font-size: 0.8rem; color: #666; }
+
+        .summary-box { background: linear-gradient(135deg, #778BEB 0%, #6574d4 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #f5f6fd; border-left: 4px solid #778BEB; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #4a5180; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #778BEB; color: #4a5180; }
+
+        @media (max-width: 600px) {
+            .compare-boxes, .gear-cards { grid-template-columns: 1fr; }
+            .workflow-steps { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 7</a><span>/</span><span style="color: #333;">토픽 09</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 7 · 토픽 09</span>
+            <h1>레진 프린터도 한번 도전해볼까?</h1>
+            <p class="subtitle">레진 입문 가이드</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: FDM vs 레진</h2>
+            <div class="chat">
+                <div class="q">레진이 뭐가 달라?</div>
+                <div class="a">
+                    <div class="compare-visual">
+                        <h4>🖨️ FDM vs 레진 (SLA/MSLA)</h4>
+                        <div class="compare-boxes">
+                            <div class="compare-box">
+                                <div class="icon">🧵</div>
+                                <h5>FDM</h5>
+                                <p>필라멘트 녹여서 쌓기<br>크고 튼튼한 파츠<br>층 선 보임</p>
+                            </div>
+                            <div class="compare-box">
+                                <div class="icon">💎</div>
+                                <h5>레진 (MSLA)</h5>
+                                <p>UV로 액체 수지 경화<br>초고해상도 디테일<br>매끈한 표면</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p><span class="highlight">미니어처, 피규어, 치과</span> 분야에서<br>
+                    레진 프린터가 압도적인 디테일을 보여줘!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 레진 작업 흐름</h2>
+            <div class="chat">
+                <div class="q">어떻게 사용해?</div>
+                <div class="a">
+                    <div class="workflow-box">
+                        <h4>🔄 레진 출력 워크플로우</h4>
+                        <div class="workflow-steps">
+                            <div class="workflow-step">
+                                <div class="icon">📐</div>
+                                <div class="label">슬라이싱<br>(Chitubox)</div>
+                            </div>
+                            <div class="workflow-arrow">→</div>
+                            <div class="workflow-step">
+                                <div class="icon">🖨️</div>
+                                <div class="label">출력</div>
+                            </div>
+                            <div class="workflow-arrow">→</div>
+                            <div class="workflow-step">
+                                <div class="icon">🧴</div>
+                                <div class="label">IPA 세척</div>
+                            </div>
+                            <div class="workflow-arrow">→</div>
+                            <div class="workflow-step">
+                                <div class="icon">☀️</div>
+                                <div class="label">UV 후경화</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>FDM보다 <span class="key-point">후처리가 필수</span>야!<br>
+                    세척과 후경화 장비가 추가로 필요해.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 안전 수칙</h2>
+            <div class="chat">
+                <div class="q">위험한 거야?</div>
+                <div class="a">
+                    <div class="safety-box">
+                        <h4>⚠️ 레진 안전 수칙</h4>
+                        <ul>
+                            <li><strong>니트릴 장갑 필수</strong>: 레진 피부 접촉 금지! 알레르기 유발</li>
+                            <li><strong>환기 필수</strong>: 밀폐된 공간 사용 금지, 냄새 강함</li>
+                            <li><strong>보안경 착용</strong>: UV 광원 직접 노출 금지</li>
+                            <li><strong>폐기물 처리</strong>: 하수구에 버리면 안 됨! UV 경화 후 일반 폐기</li>
+                            <li><strong>어린이/반려동물</strong>: 접근 금지</li>
+                        </ul>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 안전 장비 체크리스트</h4>
+                        <p>니트릴 장갑 + 보안경 + 마스크 + 환기 시스템<br>
+                        이 4가지는 <strong>필수</strong>야!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 필요한 장비</h2>
+            <div class="chat">
+                <div class="q">뭘 사야 해?</div>
+                <div class="a">
+                    <div class="gear-cards">
+                        <div class="gear-card">
+                            <div class="icon">🖨️</div>
+                            <h5>레진 프린터</h5>
+                            <p>Elegoo, Anycubic, Phrozen</p>
+                        </div>
+                        <div class="gear-card">
+                            <div class="icon">🧴</div>
+                            <h5>세척기</h5>
+                            <p>Wash & Cure 스테이션</p>
+                        </div>
+                        <div class="gear-card">
+                            <div class="icon">☀️</div>
+                            <h5">후경화기</h5>
+                            <p>UV 램프 또는 햇빛</p>
+                        </div>
+                        <div class="gear-card">
+                            <div class="icon">🧪</div>
+                            <h5">IPA</h5>
+                            <p>95% 이소프로필알코올</p>
+                        </div>
+                    </div>
+
+                    <p><span class="highlight">Wash & Cure 일체형</span> 제품이 편리해!<br>
+                    세척 + 후경화를 한 장비로 해결.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 레진 프린터 요약</h3>
+            <ul>
+                <li><strong>장점</strong>: 초고해상도, 매끈한 표면</li>
+                <li><strong>단점</strong>: 후처리 필수, 안전 주의</li>
+                <li><strong>용도</strong>: 미니어처, 피규어, 주얼리</li>
+                <li><strong>안전</strong>: 장갑, 환기, 보안경 필수</li>
+                <li><strong>장비</strong>: 프린터 + 세척기 + 후경화기</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>이제 뭘 만들어볼까?<br><strong>"실용적인 프로젝트 아이디어"</strong>를 알아보자!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic08/">← 이전: 자가복제</a>
+            <a href="../topic10/">다음: 프로젝트 아이디어 →</a>
+        </nav>
+    </div>
+</body>
+</html>

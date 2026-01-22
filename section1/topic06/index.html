@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>공중에 떠 있는 부분은 어떻게 쌓아? - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #FF6B6B; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fff3e0; border-left: 4px solid #ff9800; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #e65100; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #e3f2fd; padding: 2px 6px; border-radius: 4px; color: #1565c0; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+        .red { color: #e53935; font-weight: 600; }
+
+        /* 오버행 시각화 */
+        .overhang-demo {
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+        }
+        .overhang-demo h4 { color: white; text-align: center; margin-bottom: 30px; }
+        .overhang-visual {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            height: 200px;
+        }
+        .overhang-case {
+            text-align: center;
+        }
+        .case-model {
+            position: relative;
+            width: 100px;
+            height: 150px;
+            margin: 0 auto 16px;
+        }
+        /* 성공 케이스 - 수직 */
+        .case-success .base { position: absolute; bottom: 0; width: 100%; height: 80px; background: #4CAF50; border-radius: 4px; }
+        /* 위험 케이스 - 45도 */
+        .case-warning .base { position: absolute; bottom: 0; width: 60px; left: 20px; height: 80px; background: #FF9800; border-radius: 4px; transform: skewX(-20deg); }
+        /* 실패 케이스 - 90도 오버행 */
+        .case-danger .base { position: absolute; bottom: 0; width: 40px; left: 30px; height: 60px; background: #f44336; border-radius: 4px; }
+        .case-danger .overhang { position: absolute; bottom: 60px; width: 100px; height: 20px; background: #f44336; border-radius: 4px; animation: fall 2s ease-in-out infinite; }
+        @keyframes fall {
+            0%, 70% { transform: translateY(0) rotate(0); opacity: 1; }
+            100% { transform: translateY(30px) rotate(10deg); opacity: 0.5; }
+        }
+        .case-label { color: white; font-size: 0.9rem; font-weight: 600; }
+        .case-angle { color: rgba(255,255,255,0.7); font-size: 0.8rem; margin-top: 4px; }
+
+        /* 서포트 시각화 */
+        .support-demo {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin: 30px 0;
+            border: 1px solid #eee;
+        }
+        .support-visual {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            align-items: flex-end;
+        }
+        .support-case {
+            text-align: center;
+        }
+        .model-with-support {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 16px;
+        }
+        /* 서포트 없이 */
+        .no-support .main-part { position: absolute; bottom: 40px; width: 100%; height: 40px; background: #667eea; border-radius: 4px; }
+        .no-support .pillar { position: absolute; bottom: 0; left: 10px; width: 20px; height: 80px; background: #667eea; border-radius: 4px; }
+        .no-support .drooping { position: absolute; bottom: 40px; left: 30px; width: 80px; height: 20px; background: #667eea; border-radius: 4px; transform: rotate(15deg); transform-origin: left; }
+        /* 서포트 있음 */
+        .with-support .main-part { position: absolute; bottom: 40px; width: 100%; height: 40px; background: #667eea; border-radius: 4px; }
+        .with-support .pillar { position: absolute; bottom: 0; left: 10px; width: 20px; height: 80px; background: #667eea; border-radius: 4px; }
+        .with-support .support { position: absolute; bottom: 0; right: 10px; width: 15px; height: 40px; background: #FFD700; border-radius: 4px; opacity: 0.8; }
+        .with-support .support-pattern { position: absolute; bottom: 0; right: 30px; width: 15px; height: 40px; background: repeating-linear-gradient(0deg, #FFD700 0px, #FFD700 3px, transparent 3px, transparent 6px); border-radius: 4px; }
+
+        /* 각도 가이드 */
+        .angle-guide {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .angle-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #eee;
+        }
+        .angle-card.safe { border-color: #4CAF50; }
+        .angle-card.warn { border-color: #FF9800; }
+        .angle-card.danger { border-color: #f44336; }
+        .angle-card .angle { font-size: 2rem; font-weight: 700; }
+        .angle-card.safe .angle { color: #4CAF50; }
+        .angle-card.warn .angle { color: #FF9800; }
+        .angle-card.danger .angle { color: #f44336; }
+        .angle-card .status { font-size: 0.9rem; margin-top: 8px; color: #666; }
+
+        .summary-box { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #e8f5e9; border-left: 4px solid #4caf50; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box.warning { background: #fff3e0; border-left-color: #ff9800; }
+        .insight-box h4 { color: #2e7d32; margin-bottom: 8px; }
+        .insight-box.warning h4 { color: #e65100; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #FF6B6B; color: #FF6B6B; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 1</a><span>/</span><span style="color: #333;">토픽 06</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 1 · 토픽 06</span>
+            <h1>공중에 떠 있는 부분은 어떻게 쌓아? 마법이야?</h1>
+            <p class="subtitle">서포트(Support)의 필요성 - 허공에 쌓는 비밀</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 오버행 문제</h2>
+            <div class="chat">
+                <div class="q">층층이 쌓는다면서, 아래가 없는 부분은 어떻게 해?</div>
+                <div class="a">
+                    <p>핵심을 짚었어! 이게 바로 <span class="highlight">오버행(Overhang)</span> 문제야.</p>
+                    <p>아래에 받쳐주는 게 없으면... <span class="red">그냥 떨어져!</span></p>
+
+                    <div class="overhang-demo">
+                        <h4>⚠️ 오버행 각도에 따른 결과</h4>
+                        <div class="overhang-visual">
+                            <div class="overhang-case case-success">
+                                <div class="case-model"><div class="base"></div></div>
+                                <div class="case-label">✅ 성공</div>
+                                <div class="case-angle">0° (수직)</div>
+                            </div>
+                            <div class="overhang-case case-warning">
+                                <div class="case-model"><div class="base"></div></div>
+                                <div class="case-label">⚠️ 위험</div>
+                                <div class="case-angle">45° (경계)</div>
+                            </div>
+                            <div class="overhang-case case-danger">
+                                <div class="case-model"><div class="base"></div><div class="overhang"></div></div>
+                                <div class="case-label">❌ 실패</div>
+                                <div class="case-angle">90° (수평)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat">
+                <div class="q">몇 도까지 괜찮아?</div>
+                <div class="a">
+                    <p>일반적으로 <span class="key-point">45도</span>가 마지노선이야!</p>
+
+                    <div class="angle-guide">
+                        <div class="angle-card safe">
+                            <div class="angle">0-45°</div>
+                            <div class="status">서포트 불필요 ✅</div>
+                        </div>
+                        <div class="angle-card warn">
+                            <div class="angle">45-60°</div>
+                            <div class="status">상황에 따라 ⚠️</div>
+                        </div>
+                        <div class="angle-card danger">
+                            <div class="angle">60-90°</div>
+                            <div class="status">서포트 필수 ❌</div>
+                        </div>
+                    </div>
+
+                    <p>45도 이하면 이전 층이 다음 층을 <span class="highlight">살짝 받쳐줄 수 있어서</span> 가능해!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 서포트란?</h2>
+            <div class="chat">
+                <div class="q">그럼 90도 오버행은 절대 못 만들어?</div>
+                <div class="a">
+                    <p>만들 수 있어! <span class="key-point">서포트(Support)</span>를 사용하면 돼.</p>
+                    <p>서포트 = <span class="highlight">임시 받침대</span>. 출력 후 뜯어내는 구조물이야.</p>
+
+                    <div class="support-demo">
+                        <h4 style="text-align: center; margin-bottom: 20px;">🏗️ 서포트 유무 비교</h4>
+                        <div class="support-visual">
+                            <div class="support-case">
+                                <div class="model-with-support no-support">
+                                    <div class="pillar"></div>
+                                    <div class="drooping"></div>
+                                </div>
+                                <p style="color: #f44336; font-weight: 600;">❌ 서포트 없음</p>
+                                <p style="font-size: 0.85rem; color: #666;">처짐 발생</p>
+                            </div>
+                            <div class="support-case">
+                                <div class="model-with-support with-support">
+                                    <div class="pillar"></div>
+                                    <div class="main-part"></div>
+                                    <div class="support"></div>
+                                    <div class="support-pattern"></div>
+                                </div>
+                                <p style="color: #4CAF50; font-weight: 600;">✅ 서포트 있음</p>
+                                <p style="font-size: 0.85rem; color: #666;">깔끔한 출력</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p><span style="color: #FFD700;">■</span> 노란색 = 서포트 (출력 후 제거)</p>
+                </div>
+            </div>
+
+            <div class="chat">
+                <div class="q">서포트는 자동으로 생성돼?</div>
+                <div class="a">
+                    <p>슬라이서가 <span class="highlight">자동으로 생성</span>해줘!</p>
+                    <p>"서포트 활성화"만 체크하면 알아서 필요한 곳에 만들어줘.</p>
+
+                    <div class="insight-box warning">
+                        <h4>⚠️ 서포트의 단점</h4>
+                        <ul>
+                            <li>재료가 더 필요함 (10~30% 추가)</li>
+                            <li>출력 시간 증가</li>
+                            <li>제거 후 표면에 자국이 남을 수 있음</li>
+                            <li>제거 작업이 귀찮음</li>
+                        </ul>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 서포트 줄이는 팁</h4>
+                        <p>모델을 <strong>회전</strong>시켜서 오버행을 최소화할 수 있어!<br>출력 방향을 바꾸면 서포트가 필요 없어지기도 해.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>오버행</strong> = 아래 지지대 없이 튀어나온 부분</li>
+                <li><strong>45도 규칙</strong> = 45도 이하는 서포트 없이 OK</li>
+                <li><strong>서포트</strong> = 임시 받침대, 출력 후 제거</li>
+                <li>슬라이서가 자동 생성, 수동 배치도 가능</li>
+                <li>서포트를 줄이려면 모델 회전 고려</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>오버행은 서포트로 해결된다 쳤어. 그런데...<br><strong>"속을 꽉 채우면 왜 오히려 손해야?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic05/">← 이전: G-code란?</a>
+            <a href="../topic07/">다음: 인필의 비밀 →</a>
+        </nav>
+    </div>
+</body>
+</html>

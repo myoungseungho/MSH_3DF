@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 스캔 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #9B59B6; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #f3e5f5; border-left: 4px solid #9B59B6; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #7b1fa2; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #f3e5f5; padding: 2px 6px; border-radius: 4px; color: #7b1fa2; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 스캔 시각화 */
+        .scan-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+            color: white;
+        }
+        .scan-visual h4 { margin-bottom: 20px; }
+        .scan-flow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .scan-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            min-width: 100px;
+        }
+        .scan-item .icon { font-size: 3rem; margin-bottom: 8px; }
+        .scan-item .label { font-size: 0.85rem; }
+        .scan-arrow { font-size: 2rem; color: #667eea; }
+
+        /* 스캔 방법 카드 */
+        .method-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .method-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #eee;
+            transition: all 0.3s;
+        }
+        .method-card:hover {
+            border-color: #9B59B6;
+            transform: translateY(-4px);
+        }
+        .method-card .icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .method-card h5 { margin-bottom: 8px; }
+        .method-card .price { color: #667eea; font-weight: 600; font-size: 0.9rem; margin-bottom: 8px; }
+        .method-card p { font-size: 0.8rem; color: #666; }
+
+        /* 앱 추천 */
+        .app-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .app-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .app-icon {
+            width: 60px;
+            height: 60px;
+            background: #f0f4ff;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+        .app-info h5 { margin-bottom: 4px; }
+        .app-info .platform { font-size: 0.8rem; color: #666; }
+        .app-info .price-tag {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            margin-top: 4px;
+        }
+
+        .summary-box { background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #f3e5f5; border-left: 4px solid #9B59B6; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #7b1fa2; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #9B59B6; color: #9B59B6; }
+
+        @media (max-width: 600px) {
+            .method-cards { grid-template-columns: 1fr; }
+            .app-list { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 3</a><span>/</span><span style="color: #333;">토픽 06</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 3 · 토픽 06</span>
+            <h1>3D 스캔? 스마트폰으로도 된다고?</h1>
+            <p class="subtitle">실물을 디지털 3D 모델로 변환하는 방법</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 3D 스캔이 뭐야?</h2>
+            <div class="chat">
+                <div class="q">3D 스캔이 정확히 뭐야?</div>
+                <div class="a">
+                    <p><span class="highlight">실물을 촬영해서 3D 모델로 변환</span>하는 거야!</p>
+
+                    <div class="scan-visual">
+                        <h4>📷 3D 스캔 과정</h4>
+                        <div class="scan-flow">
+                            <div class="scan-item">
+                                <div class="icon">🏺</div>
+                                <div class="label">실물</div>
+                            </div>
+                            <div class="scan-arrow">→</div>
+                            <div class="scan-item">
+                                <div class="icon">📱</div>
+                                <div class="label">스캔</div>
+                            </div>
+                            <div class="scan-arrow">→</div>
+                            <div class="scan-item">
+                                <div class="icon">🖥️</div>
+                                <div class="label">3D 모델</div>
+                            </div>
+                            <div class="scan-arrow">→</div>
+                            <div class="scan-item">
+                                <div class="icon">🖨️</div>
+                                <div class="label">복제 출력!</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>모델링 실력 없어도 <span class="key-point">실물만 있으면 복제</span>할 수 있어!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 스캔 방법</h2>
+            <div class="chat">
+                <div class="q">어떤 방법들이 있어?</div>
+                <div class="a">
+                    <div class="method-cards">
+                        <div class="method-card">
+                            <div class="icon">📱</div>
+                            <h5>스마트폰 앱</h5>
+                            <div class="price">무료~5만원</div>
+                            <p>LiDAR 있는 아이폰/안드로이드로 스캔</p>
+                        </div>
+                        <div class="method-card">
+                            <div class="icon">📷</div>
+                            <h5>포토그래메트리</h5>
+                            <div class="price">무료 (카메라)</div>
+                            <p>여러 각도 사진 → 3D로 합성</p>
+                        </div>
+                        <div class="method-card">
+                            <div class="icon">🔬</div>
+                            <h5>전용 스캐너</h5>
+                            <div class="price">30~300만원</div>
+                            <p>고정밀 전문 스캐닝 장비</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 입문자 추천</h4>
+                        <p><strong>스마트폰 앱</strong>으로 시작! 무료 앱으로도 충분히 쓸만한 결과물 나와.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 추천 앱</h2>
+            <div class="chat">
+                <div class="q">어떤 앱 쓰면 돼?</div>
+                <div class="a">
+                    <div class="app-list">
+                        <div class="app-item">
+                            <div class="app-icon">📱</div>
+                            <div class="app-info">
+                                <h5>Polycam</h5>
+                                <div class="platform">iOS / Android</div>
+                                <span class="price-tag">무료 (기본)</span>
+                            </div>
+                        </div>
+                        <div class="app-item">
+                            <div class="app-icon">🍎</div>
+                            <div class="app-info">
+                                <h5>Scaniverse</h5>
+                                <div class="platform">iOS (LiDAR 필요)</div>
+                                <span class="price-tag">무료</span>
+                            </div>
+                        </div>
+                        <div class="app-item">
+                            <div class="app-icon">🎯</div>
+                            <div class="app-info">
+                                <h5>KIRI Engine</h5>
+                                <div class="platform">iOS / Android / Web</div>
+                                <span class="price-tag">무료 크레딧</span>
+                            </div>
+                        </div>
+                        <div class="app-item">
+                            <div class="app-icon">💻</div>
+                            <div class="app-info">
+                                <h5>Meshroom</h5>
+                                <div class="platform">PC (포토그래메트리)</div>
+                                <span class="price-tag">완전 무료</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 스캔 팁</h2>
+            <div class="chat">
+                <div class="q">잘 스캔하려면?</div>
+                <div class="a">
+                    <ul>
+                        <li><strong>충분한 조명</strong>: 그림자 없이 밝게</li>
+                        <li><strong>천천히 이동</strong>: 급하게 움직이면 흐려짐</li>
+                        <li><strong>모든 각도 촬영</strong>: 빠진 부분 없이</li>
+                        <li><strong>단색 배경</strong>: 물체와 대비되게</li>
+                        <li><strong>무광 표면</strong>: 반짝이는 건 잘 안 됨</li>
+                    </ul>
+
+                    <div class="insight-box">
+                        <h4>⚠️ 한계점</h4>
+                        <p>투명한 것, 반짝이는 것, 너무 작은 것은 스캔이 어려워. 스캔 후 수정 작업이 필요할 수 있어.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>3D 스캔</strong>: 실물 → 디지털 3D 모델 변환</li>
+                <li>방법: 스마트폰 앱, 포토그래메트리, 전용 스캐너</li>
+                <li>추천 앱: <strong>Polycam, Scaniverse, KIRI Engine</strong></li>
+                <li>팁: 밝은 조명, 천천히, 모든 각도</li>
+                <li>반짝이거나 투명한 물체는 어려움</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>모델 준비됐어! 이제 뭐 해?<br><strong>"슬라이서? 그게 왜 필요해?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic05/">← 이전: Fusion 360</a>
+            <a href="../topic07/">다음: 슬라이서란? →</a>
+        </nav>
+    </div>
+</body>
+</html>

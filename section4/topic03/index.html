@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>정확한 치수 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #96CEB4; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #e8f5e9; border-left: 4px solid #96CEB4; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #2e7d32; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #e8f5e9; padding: 2px 6px; border-radius: 4px; color: #2e7d32; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 치수 입력 시각화 */
+        .dimension-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .dimension-visual h4 { text-align: center; margin-bottom: 20px; }
+        .dimension-demo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .dim-box {
+            position: relative;
+            width: 120px;
+            height: 80px;
+            background: #667eea;
+            border-radius: 8px;
+        }
+        .dim-line {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .dim-line.width {
+            bottom: -30px;
+            left: 0;
+            right: 0;
+        }
+        .dim-line.height {
+            right: -50px;
+            top: 0;
+            bottom: 0;
+            writing-mode: vertical-lr;
+        }
+        .dim-line span {
+            background: #96CEB4;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .dim-arrow {
+            flex: 1;
+            height: 2px;
+            background: white;
+            position: relative;
+        }
+        .dim-arrow::before, .dim-arrow::after {
+            content: '|';
+            position: absolute;
+            top: -8px;
+        }
+        .dim-arrow::before { left: 0; }
+        .dim-arrow::after { right: 0; }
+
+        /* 왜 중요한지 */
+        .why-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .why-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid #eee;
+        }
+        .why-card.problem { border-color: #ef5350; }
+        .why-card.solution { border-color: #4caf50; }
+        .why-card h5 { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+        .why-card p { font-size: 0.9rem; color: #666; }
+
+        /* 치수 입력 방법 */
+        .input-methods {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .input-methods h4 { margin-bottom: 16px; }
+        .method-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .method-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        .method-item .icon {
+            width: 48px;
+            height: 48px;
+            background: #96CEB4;
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        .method-item .text strong { display: block; margin-bottom: 2px; }
+        .method-item .text span { font-size: 0.85rem; color: #666; }
+
+        /* 실제 예시 */
+        .real-example {
+            background: linear-gradient(135deg, #96CEB4 0%, #7ab89e 100%);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            color: white;
+        }
+        .real-example h4 { margin-bottom: 16px; }
+        .example-scenario {
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        .example-scenario p { margin-bottom: 8px; }
+        .example-scenario .steps { font-size: 0.9rem; opacity: 0.9; }
+        .example-scenario .steps li { padding: 4px 0; }
+
+        .summary-box { background: linear-gradient(135deg, #96CEB4 0%, #7ab89e 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #e8f5e9; border-left: 4px solid #96CEB4; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #2e7d32; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #96CEB4; color: #96CEB4; }
+
+        @media (max-width: 600px) {
+            .why-cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 4</a><span>/</span><span style="color: #333;">토픽 03</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 4 · 토픽 03</span>
+            <h1>"이 구멍 지름 5mm로 해줘" - 정확한 치수가 중요한 이유</h1>
+            <p class="subtitle">파라메트릭 설계의 기본 개념</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 왜 정확한 치수가 필요해?</h2>
+            <div class="chat">
+                <div class="q">대충 맞으면 안 돼?</div>
+                <div class="a">
+                    <p><span class="highlight">안 맞으면 못 써!</span> 실제로 조립하거나 끼워야 하니까.</p>
+
+                    <div class="why-cards">
+                        <div class="why-card problem">
+                            <h5>❌ 치수가 틀리면</h5>
+                            <p>• 볼트가 구멍에 안 들어감<br>
+                            • 뚜껑이 안 닫힘<br>
+                            • 부품이 너무 헐거움<br>
+                            • 전부 다시 출력해야 함</p>
+                        </div>
+                        <div class="why-card solution">
+                            <h5>✅ 치수가 정확하면</h5>
+                            <p>• 딱 맞게 조립됨<br>
+                            • 다른 부품과 호환<br>
+                            • 한 번에 성공<br>
+                            • 시간과 재료 절약</p>
+                        </div>
+                    </div>
+
+                    <p><span class="key-point">3D 프린팅</span>은 0.1mm 단위까지 정밀하게 출력 가능해!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 치수 입력 방법</h2>
+            <div class="chat">
+                <div class="q">Tinkercad에서 어떻게 해?</div>
+                <div class="a">
+                    <div class="dimension-visual">
+                        <h4>📏 정확한 치수 입력</h4>
+                        <div class="dimension-demo">
+                            <div class="dim-box">
+                                <div class="dim-line width">
+                                    <span>50mm</span>
+                                </div>
+                                <div class="dim-line height">
+                                    <span>30mm</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-methods">
+                        <h4>🔧 치수 입력 방법</h4>
+                        <div class="method-list">
+                            <div class="method-item">
+                                <div class="icon">🖱️</div>
+                                <div class="text">
+                                    <strong>도형 선택 후 치수 박스 클릭</strong>
+                                    <span>흰색 점을 클릭하면 치수 입력창 나타남</span>
+                                </div>
+                            </div>
+                            <div class="method-item">
+                                <div class="icon">⌨️</div>
+                                <div class="text">
+                                    <strong>숫자 직접 입력</strong>
+                                    <span>원하는 mm 값을 키보드로 입력</span>
+                                </div>
+                            </div>
+                            <div class="method-item">
+                                <div class="icon">📐</div>
+                                <div class="text">
+                                    <strong>Inspector 패널</strong>
+                                    <span>오른쪽 위 패널에서 X, Y, Z 치수 직접 수정</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 실전 예시</h2>
+            <div class="chat">
+                <div class="q">예를 들어줘</div>
+                <div class="a">
+                    <div class="real-example">
+                        <h4>🔩 예시: M5 볼트 구멍 만들기</h4>
+                        <div class="example-scenario">
+                            <p><strong>목표:</strong> M5 볼트(지름 5mm)가 통과하는 구멍</p>
+                            <ol class="steps">
+                                <li>Cylinder 도형 추가</li>
+                                <li>지름을 <strong>5.2mm</strong>로 설정 (여유 0.2mm)</li>
+                                <li>Hole로 변경</li>
+                                <li>본체와 Group</li>
+                            </ol>
+                            <p><strong>팁:</strong> 실제보다 <strong>0.2~0.3mm 크게</strong> 해야 잘 끼워져!</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 공차(Tolerance) 팁</h4>
+                        <p><strong>끼우는 구멍</strong>: +0.2~0.3mm<br>
+                        <strong>억지 끼움</strong>: 정확히 또는 -0.1mm<br>
+                        <strong>여유있게</strong>: +0.5mm 이상</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li>3D 프린팅은 <strong>0.1mm 단위</strong>로 정밀</li>
+                <li>치수가 틀리면 <strong>조립 불가</strong></li>
+                <li>Tinkercad에서 <strong>직접 숫자 입력</strong> 가능</li>
+                <li>끼우는 구멍은 <strong>+0.2~0.3mm 여유</strong></li>
+                <li>정확한 설계 = <strong>한 번에 성공</strong></li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>Tinkercad 말고 다른 툴도 있어?<br><strong>"Fusion 360이 무료라고?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic02/">← 이전: 기본 도형 조합</a>
+            <a href="../topic04/">다음: Fusion 360 소개 →</a>
+        </nav>
+    </div>
+</body>
+</html>

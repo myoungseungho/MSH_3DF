@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tinkercad 입문 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #9B59B6; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #f3e5f5; border-left: 4px solid #9B59B6; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #7b1fa2; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #f3e5f5; padding: 2px 6px; border-radius: 4px; color: #7b1fa2; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 특징 카드 */
+        .feature-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #eee;
+        }
+        .feature-card .icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .feature-card h5 { margin-bottom: 8px; }
+        .feature-card p { font-size: 0.85rem; color: #666; }
+
+        /* 단계별 가이드 */
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .step {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 60px 1fr;
+            gap: 20px;
+            align-items: start;
+            border: 2px solid #eee;
+        }
+        .step-num {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #9B59B6, #8E44AD);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .step-content h4 { margin-bottom: 8px; color: #333; }
+        .step-content p { color: #666; font-size: 0.95rem; }
+
+        /* 기본 도형 */
+        .shapes-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 30px 0;
+        }
+        .shape-item {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            border: 2px solid #eee;
+        }
+        .shape-item .icon { font-size: 2rem; margin-bottom: 8px; }
+        .shape-item .name { font-size: 0.85rem; color: #666; }
+
+        /* 조작 시뮬레이션 */
+        .sim-box {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+            text-align: center;
+        }
+        .sim-box h4 { margin-bottom: 20px; }
+        .sim-workspace {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 40px;
+            position: relative;
+            height: 200px;
+        }
+        .sim-object {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 12px;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            animation: scaleAnim 3s ease-in-out infinite;
+        }
+        @keyframes scaleAnim {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.3); }
+        }
+        .sim-labels {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 16px;
+            font-size: 0.85rem;
+        }
+
+        .summary-box { background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #f3e5f5; border-left: 4px solid #9B59B6; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #7b1fa2; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #9B59B6; color: #9B59B6; }
+
+        @media (max-width: 600px) {
+            .feature-cards { grid-template-columns: 1fr; }
+            .shapes-grid { grid-template-columns: repeat(2, 1fr); }
+            .step { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 3</a><span>/</span><span style="color: #333;">토픽 04</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 3 · 토픽 04</span>
+            <h1>Tinkercad? 레고처럼 블록 쌓으면 된다고?</h1>
+            <p class="subtitle">가장 쉬운 3D 모델링 프로그램 입문</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: Tinkercad가 뭐야?</h2>
+            <div class="chat">
+                <div class="q">Tinkercad가 왜 쉬워?</div>
+                <div class="a">
+                    <p><span class="highlight">레고 블록처럼</span> 기본 도형을 조합해서 모델을 만들어!</p>
+
+                    <div class="feature-cards">
+                        <div class="feature-card">
+                            <div class="icon">🌐</div>
+                            <h5>웹 기반</h5>
+                            <p>설치 없이 브라우저에서 바로 사용</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="icon">🆓</div>
+                            <h5>완전 무료</h5>
+                            <p>Autodesk에서 무료 제공</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="icon">🧩</div>
+                            <h5>초보자용</h5>
+                            <p>직관적인 드래그&드롭</p>
+                        </div>
+                    </div>
+
+                    <p>주소: <strong>tinkercad.com</strong></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 시작하기</h2>
+            <div class="chat">
+                <div class="q">어떻게 시작해?</div>
+                <div class="a">
+                    <div class="steps">
+                        <div class="step">
+                            <div class="step-num">1</div>
+                            <div class="step-content">
+                                <h4>회원가입</h4>
+                                <p>tinkercad.com 접속 → 무료 회원가입 (구글 계정 연동 가능)</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">2</div>
+                            <div class="step-content">
+                                <h4>새 디자인 만들기</h4>
+                                <p>"새 디자인 만들기" 클릭 → 작업 공간 열림</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">3</div>
+                            <div class="step-content">
+                                <h4>도형 끌어다 놓기</h4>
+                                <p>오른쪽 패널에서 도형을 작업 공간으로 드래그</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">4</div>
+                            <div class="step-content">
+                                <h4>크기/위치 조절</h4>
+                                <p>도형을 클릭하고 핸들을 드래그해서 조절</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-num">5</div>
+                            <div class="step-content">
+                                <h4>내보내기</h4>
+                                <p>"내보내기" → STL 다운로드 → 슬라이서로!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 기본 도형들</h2>
+            <div class="chat">
+                <div class="q">어떤 도형들이 있어?</div>
+                <div class="a">
+                    <div class="shapes-grid">
+                        <div class="shape-item">
+                            <div class="icon">⬜</div>
+                            <div class="name">박스</div>
+                        </div>
+                        <div class="shape-item">
+                            <div class="icon">⚪</div>
+                            <div class="name">구</div>
+                        </div>
+                        <div class="shape-item">
+                            <div class="icon">🔺</div>
+                            <div class="name">원뿔</div>
+                        </div>
+                        <div class="shape-item">
+                            <div class="icon">⬡</div>
+                            <div class="name">실린더</div>
+                        </div>
+                        <div class="shape-item">
+                            <div class="icon">💎</div>
+                            <div class="name">피라미드</div>
+                        </div>
+                        <div class="shape-item">
+                            <div class="icon">🔘</div>
+                            <div class="name">도넛</div>
+                        </div>
+                        <div class="shape-item">
+                            <div class="icon">⭐</div>
+                            <div class="name">별</div>
+                        </div>
+                        <div class="shape-item">
+                            <div class="icon">❤️</div>
+                            <div class="name">하트</div>
+                        </div>
+                    </div>
+
+                    <p>이 기본 도형들을 <span class="key-point">합치고, 빼고, 겹치면</span> 뭐든 만들 수 있어!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 핵심 조작</h2>
+            <div class="chat">
+                <div class="q">가장 중요한 기능이 뭐야?</div>
+                <div class="a">
+                    <div class="sim-box">
+                        <h4>🔧 그룹화 (합치기/빼기)</h4>
+                        <div class="sim-workspace">
+                            <div class="sim-object"></div>
+                        </div>
+                        <div class="sim-labels">
+                            <span>두 도형 선택 → 그룹화 = 합쳐짐</span>
+                        </div>
+                    </div>
+
+                    <ul>
+                        <li><strong>솔리드</strong> + <strong>솔리드</strong> = 합쳐짐</li>
+                        <li><strong>솔리드</strong> + <strong>홀</strong> = 구멍 뚫림</li>
+                    </ul>
+
+                    <div class="insight-box">
+                        <h4>💡 핵심 원리</h4>
+                        <p><strong>"홀(Hole)"</strong>을 이용해 구멍을 뚫는 게 핵심이야! 도형을 "홀"로 바꾸고 다른 도형과 그룹화하면 그 부분이 파여!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>Tinkercad</strong>: 무료, 웹 기반, 초보자용</li>
+                <li><strong>기본 원리</strong>: 도형을 조합해서 모델 만들기</li>
+                <li><strong>핵심 기능</strong>: 그룹화 (합치기/빼기)</li>
+                <li><strong>"홀"</strong>로 구멍 뚫기 가능</li>
+                <li>완성 후 <strong>STL 내보내기</strong> → 출력!</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>Tinkercad로 부족하면?<br><strong>"Fusion 360? 무료인데 전문가용이라고?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic03/">← 이전: 파일 포맷</a>
+            <a href="../topic05/">다음: Fusion 360 →</a>
+        </nav>
+    </div>
+</body>
+</html>

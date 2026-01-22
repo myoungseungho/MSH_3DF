@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스트링잉 해결법 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #DDA0DD; color: #333; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fdf4fd; border-left: 4px solid #DDA0DD; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #8b5a8b; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #fdf4fd; padding: 2px 6px; border-radius: 4px; color: #8b5a8b; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 스트링잉 시각화 */
+        .stringing-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+            text-align: center;
+        }
+        .stringing-visual h4 { margin-bottom: 20px; }
+        .stringing-demo {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 40px;
+            margin-bottom: 20px;
+        }
+        .tower {
+            width: 30px;
+            height: 80px;
+            background: #667eea;
+            border-radius: 4px 4px 0 0;
+            position: relative;
+        }
+        .strings {
+            position: absolute;
+            top: 10px;
+            right: -30px;
+            width: 30px;
+            height: 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .string {
+            height: 1px;
+            background: #fff;
+            opacity: 0.6;
+        }
+        .stringing-demo .label {
+            font-size: 0.85rem;
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+        }
+
+        /* 설정 카드 */
+        .setting-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .setting-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid #eee;
+        }
+        .setting-card h5 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .setting-card .current {
+            padding: 8px 12px;
+            background: #ffebee;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+        }
+        .setting-card .fix {
+            padding: 8px 12px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        /* 리트랙션 설명 */
+        .retraction-box {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #DDA0DD;
+        }
+        .retraction-box h4 { margin-bottom: 16px; }
+        .retraction-visual {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        .retract-step {
+            text-align: center;
+        }
+        .retract-step .icon { font-size: 2rem; margin-bottom: 8px; }
+        .retract-step .desc { font-size: 0.8rem; color: #666; }
+        .arrow { font-size: 1.5rem; color: #DDA0DD; }
+
+        .summary-box { background: linear-gradient(135deg, #DDA0DD 0%, #ba8fba 100%); color: #333; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #fdf4fd; border-left: 4px solid #DDA0DD; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #8b5a8b; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #DDA0DD; color: #8b5a8b; }
+
+        @media (max-width: 600px) {
+            .setting-cards { grid-template-columns: 1fr; }
+            .retraction-visual { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 6</a><span>/</span><span style="color: #333;">토픽 09</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 6 · 토픽 09</span>
+            <h1>실이 늘어지면서 거미줄처럼 됐어!</h1>
+            <p class="subtitle">스트링잉 해결법</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 스트링잉이 뭐야?</h2>
+            <div class="chat">
+                <div class="q">이 실 같은 게 뭐야?</div>
+                <div class="a">
+                    <div class="stringing-visual">
+                        <h4>🕸️ 스트링잉 (Stringing)</h4>
+                        <div class="stringing-demo">
+                            <div class="tower" style="position: relative;">
+                                <div class="strings">
+                                    <div class="string"></div>
+                                    <div class="string"></div>
+                                    <div class="string"></div>
+                                    <div class="string"></div>
+                                </div>
+                            </div>
+                            <div class="tower"></div>
+                        </div>
+                        <p>노즐이 이동할 때 필라멘트가 흘러나오면서<br>가느다란 실이 생기는 현상!</p>
+                    </div>
+
+                    <p><span class="highlight">이동 중에 녹은 필라멘트</span>가 흘러나와서 생겨.<br>
+                    "거미줄" 또는 "털"이라고도 불러.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 주요 원인과 해결</h2>
+            <div class="chat">
+                <div class="q">어떻게 없애?</div>
+                <div class="a">
+                    <div class="setting-cards">
+                        <div class="setting-card">
+                            <h5>🌡️ 온도가 너무 높음</h5>
+                            <div class="current">❌ 문제: 필라멘트가 너무 묽음</div>
+                            <div class="fix">✅ 해결: 노즐 온도 5~10°C 낮추기</div>
+                        </div>
+                        <div class="setting-card">
+                            <h5>⏪ 리트랙션 부족</h5>
+                            <div class="current">❌ 문제: 뒤로 안 빠짐</div>
+                            <div class="fix">✅ 해결: 리트랙션 거리/속도 늘리기</div>
+                        </div>
+                        <div class="setting-card">
+                            <h5>🚀 이동 속도 느림</h5>
+                            <div class="current">❌ 문제: 이동 중 흘러나옴</div>
+                            <div class="fix">✅ 해결: Travel Speed 높이기 (150mm/s+)</div>
+                        </div>
+                        <div class="setting-card">
+                            <h5>💧 습기 먹은 필라멘트</h5>
+                            <div class="current">❌ 문제: 수분이 기화하며 흘림</div>
+                            <div class="fix">✅ 해결: 필라멘트 건조하기</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 리트랙션 이해하기</h2>
+            <div class="chat">
+                <div class="q">리트랙션이 뭐야?</div>
+                <div class="a">
+                    <div class="retraction-box">
+                        <h4>⏪ 리트랙션 (Retraction)</h4>
+                        <div class="retraction-visual">
+                            <div class="retract-step">
+                                <div class="icon">🖨️</div>
+                                <div class="desc">출력 중</div>
+                            </div>
+                            <div class="arrow">→</div>
+                            <div class="retract-step">
+                                <div class="icon">⬆️</div>
+                                <div class="desc">필라멘트<br>뒤로 당김</div>
+                            </div>
+                            <div class="arrow">→</div>
+                            <div class="retract-step">
+                                <div class="icon">✈️</div>
+                                <div class="desc">이동</div>
+                            </div>
+                            <div class="arrow">→</div>
+                            <div class="retract-step">
+                                <div class="icon">⬇️</div>
+                                <div class="desc">다시 밀어냄</div>
+                            </div>
+                        </div>
+                        <p>이동 전에 필라멘트를 <strong>살짝 뒤로 빼서</strong> 흘러나오는 걸 방지해!</p>
+                    </div>
+
+                    <p><span class="key-point">리트랙션 권장 설정</span></p>
+                    <ul>
+                        <li><strong>Bowden</strong>: 거리 4~8mm, 속도 40~60mm/s</li>
+                        <li><strong>Direct Drive</strong>: 거리 0.5~2mm, 속도 25~45mm/s</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 테스트 방법</h2>
+            <div class="chat">
+                <div class="q">설정 맞는지 어떻게 확인해?</div>
+                <div class="a">
+                    <p><span class="highlight">스트링 테스트 타워</span>를 출력해봐!</p>
+
+                    <ul>
+                        <li><strong>검색</strong>: "Stringing Test" 또는 "Retraction Test"</li>
+                        <li><strong>출력</strong>: 두 개의 기둥이 있는 모델</li>
+                        <li><strong>확인</strong>: 기둥 사이 실 상태 체크</li>
+                        <li><strong>조정</strong>: 한 번에 하나씩 설정 변경</li>
+                    </ul>
+
+                    <div class="insight-box">
+                        <h4>💡 조정 순서</h4>
+                        <p>1. <strong>온도 먼저</strong> 5°C 낮춰보기<br>
+                        2. 그래도 안 되면 <strong>리트랙션 거리</strong> 1mm씩 늘리기<br>
+                        3. 마지막으로 <strong>이동 속도</strong> 높이기</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 스트링잉 해결 요약</h3>
+            <ul>
+                <li><strong>온도</strong>: 5~10°C 낮추기</li>
+                <li><strong>리트랙션</strong>: 거리/속도 늘리기</li>
+                <li><strong>이동 속도</strong>: 150mm/s 이상</li>
+                <li><strong>필라멘트</strong>: 건조 상태 유지</li>
+                <li><strong>테스트</strong>: 스트링 테스트 타워 출력</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>드디어 성공! 근데 표면이 거칠어...<br><strong>"후처리 방법"</strong>을 알아보자!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic08/">← 이전: 접착 불량 해결</a>
+            <a href="../topic10/">다음: 후처리 →</a>
+        </nav>
+    </div>
+</body>
+</html>

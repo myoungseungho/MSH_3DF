@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>필라멘트 로딩 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #DDA0DD; color: #333; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fdf4fd; border-left: 4px solid #DDA0DD; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #8b5a8b; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #fdf4fd; padding: 2px 6px; border-radius: 4px; color: #8b5a8b; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 익스트루더 시각화 */
+        .extruder-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+            text-align: center;
+        }
+        .extruder-visual h4 { margin-bottom: 20px; }
+        .extruder-demo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+        }
+        .filament-path {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .spool {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #DDA0DD;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .arrow-down {
+            font-size: 1.5rem;
+            animation: bounce 1s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(5px); }
+        }
+        .extruder-box {
+            width: 50px;
+            height: 40px;
+            background: #444;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hotend {
+            width: 20px;
+            height: 30px;
+            background: linear-gradient(180deg, #666 0%, #ff6b6b 100%);
+            border-radius: 0 0 4px 4px;
+        }
+
+        /* 로딩/언로딩 단계 */
+        .process-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .process-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid #eee;
+        }
+        .process-card h4 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            color: #333;
+        }
+        .process-card ol {
+            padding-left: 20px;
+        }
+        .process-card li {
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        /* 팁 카드 */
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .tip-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid #eee;
+            text-align: center;
+        }
+        .tip-card .icon { font-size: 2rem; margin-bottom: 8px; }
+        .tip-card h5 { margin-bottom: 8px; }
+        .tip-card p { font-size: 0.85rem; color: #666; }
+
+        .summary-box { background: linear-gradient(135deg, #DDA0DD 0%, #ba8fba 100%); color: #333; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #fdf4fd; border-left: 4px solid #DDA0DD; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #8b5a8b; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #DDA0DD; color: #8b5a8b; }
+
+        @media (max-width: 600px) {
+            .process-cards, .tips-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 6</a><span>/</span><span style="color: #333;">토픽 04</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 6 · 토픽 04</span>
+            <h1>필라멘트 끼우는 것도 요령이 있어?</h1>
+            <p class="subtitle">로딩과 언로딩</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 필라멘트 경로</h2>
+            <div class="chat">
+                <div class="q">필라멘트가 어떻게 들어가?</div>
+                <div class="a">
+                    <div class="extruder-visual">
+                        <h4>🧵 필라멘트 경로</h4>
+                        <div class="extruder-demo">
+                            <div class="filament-path">
+                                <div class="spool">🎣</div>
+                                <div style="font-size: 0.8rem;">스풀</div>
+                            </div>
+                            <div class="arrow-down">→</div>
+                            <div class="filament-path">
+                                <div class="extruder-box">⚙️</div>
+                                <div style="font-size: 0.8rem;">익스트루더</div>
+                            </div>
+                            <div class="arrow-down">→</div>
+                            <div class="filament-path">
+                                <div class="hotend"></div>
+                                <div style="font-size: 0.8rem;">핫엔드</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p><span class="highlight">스풀 → 익스트루더 → 핫엔드</span> 순서로 이동해!<br>
+                    익스트루더가 밀어주고, 핫엔드에서 녹아서 나와.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 로딩 & 언로딩</h2>
+            <div class="chat">
+                <div class="q">어떻게 끼우고 빼?</div>
+                <div class="a">
+                    <div class="process-cards">
+                        <div class="process-card">
+                            <h4>📥 로딩 (끼우기)</h4>
+                            <ol>
+                                <li>노즐 예열 (PLA: 200°C)</li>
+                                <li>필라멘트 끝을 <strong>45° 사선</strong>으로 자르기</li>
+                                <li>익스트루더 레버 누르고 삽입</li>
+                                <li>메뉴에서 "Load" 선택</li>
+                                <li>노즐에서 나올 때까지 대기</li>
+                                <li>깨끗하게 나오면 완료!</li>
+                            </ol>
+                        </div>
+                        <div class="process-card">
+                            <h4>📤 언로딩 (빼기)</h4>
+                            <ol>
+                                <li>노즐 예열 (이전 재료 온도)</li>
+                                <li>메뉴에서 "Unload" 선택</li>
+                                <li>익스트루더 레버 누르기</li>
+                                <li>빠르게 쭉 당겨 빼기</li>
+                                <li>끝이 가늘어지면 정상</li>
+                                <li>새 필라멘트 로딩 가능!</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 사선 컷팅 이유</h4>
+                        <p>끝이 뾰족해야 <strong>튜브 안으로 잘 들어가!</strong><br>
+                        일자로 자르면 걸릴 수 있어.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 요령과 팁</h2>
+            <div class="chat">
+                <div class="q">잘 안 되면?</div>
+                <div class="a">
+                    <div class="tips-grid">
+                        <div class="tip-card">
+                            <div class="icon">🌡️</div>
+                            <h5>충분히 예열</h5>
+                            <p>찬 상태에서 밀면<br>노즐 막힘 원인</p>
+                        </div>
+                        <div class="tip-card">
+                            <div class="icon">✂️</div>
+                            <h5>깔끔하게 자르기</h5>
+                            <p>뭉툭하거나 갈라지면<br>걸림 발생</p>
+                        </div>
+                        <div class="tip-card">
+                            <div class="icon">🔄</div>
+                            <h5>색상 바꿀 때</h5>
+                            <p>이전 색 완전히 빠질 때까지<br>압출하기</p>
+                        </div>
+                        <div class="tip-card">
+                            <div class="icon">💨</div>
+                            <h5>빠르게 빼기</h5>
+                            <p>언로딩 시 천천히 빼면<br>끝이 두꺼워져 걸림</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 보관 방법</h2>
+            <div class="chat">
+                <div class="q">안 쓸 때는?</div>
+                <div class="a">
+                    <p>필라멘트는 <span class="highlight">습기에 약해!</span></p>
+
+                    <ul>
+                        <li><strong>밀봉 보관</strong>: 지퍼백 + 실리카겔</li>
+                        <li><strong>드라이박스</strong>: 습도 조절 케이스</li>
+                        <li><strong>사용 중</strong>: 먼지 덮개 씌우기</li>
+                        <li><strong>습기 먹으면</strong>: 드라이어로 건조 (50°C, 4시간+)</li>
+                    </ul>
+
+                    <div class="insight-box">
+                        <h4>⚠️ 습기 먹은 증상</h4>
+                        <p>출력 중 <strong>"치직" 소리</strong>가 나면 습기 먹은 거야!<br>
+                        표면도 거칠어지고 접착력도 떨어져.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>로딩 전</strong>: 노즐 충분히 예열</li>
+                <li><strong>사선 커팅</strong>: 45° 각도로 뾰족하게</li>
+                <li><strong>언로딩</strong>: 빠르게 쭉 빼기</li>
+                <li><strong>색상 교체</strong>: 이전 색 완전히 빼기</li>
+                <li><strong>보관</strong>: 밀봉 + 제습제</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>이제 준비 완료! 뭘 먼저 뽑아볼까?<br><strong>"Benchy"</strong>라는 테스트 모델을 알아보자!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic03/">← 이전: 종이 테스트</a>
+            <a href="../topic05/">다음: Benchy 테스트 →</a>
+        </nav>
+    </div>
+</body>
+</html>

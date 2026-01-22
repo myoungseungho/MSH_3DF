@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오버행과 서포트 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #96CEB4; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #e8f5e9; border-left: 4px solid #96CEB4; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #2e7d32; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #e8f5e9; padding: 2px 6px; border-radius: 4px; color: #2e7d32; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 오버행 시각화 */
+        .overhang-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .overhang-visual h4 { text-align: center; margin-bottom: 24px; }
+        .angle-demos {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        .angle-demo {
+            text-align: center;
+        }
+        .angle-shape {
+            width: 80px;
+            height: 100px;
+            position: relative;
+            margin-bottom: 12px;
+        }
+        .angle-base {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 100px;
+            background: #667eea;
+        }
+        .angle-overhang {
+            position: absolute;
+            bottom: 60px;
+            left: 40px;
+            height: 40px;
+            background: #667eea;
+            transform-origin: left bottom;
+        }
+        .angle-overhang.deg30 {
+            width: 50px;
+            background: #4caf50;
+            transform: skewY(-30deg);
+        }
+        .angle-overhang.deg45 {
+            width: 40px;
+            background: #ff9800;
+            transform: skewY(-45deg);
+        }
+        .angle-overhang.deg60 {
+            width: 30px;
+            background: #ef5350;
+            transform: skewY(-60deg);
+        }
+        .angle-label { font-size: 0.85rem; }
+        .angle-label.ok { color: #4caf50; }
+        .angle-label.warn { color: #ff9800; }
+        .angle-label.bad { color: #ef5350; }
+
+        /* 45도 규칙 */
+        .rule-box {
+            background: linear-gradient(135deg, #96CEB4 0%, #7ab89e 100%);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            color: white;
+            text-align: center;
+        }
+        .rule-box .big-number {
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .rule-box .degree { font-size: 2rem; }
+        .rule-box p { margin-top: 12px; opacity: 0.9; }
+
+        /* 설계 전략 */
+        .strategy-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .strategy-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid #eee;
+        }
+        .strategy-card h5 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .strategy-card p { font-size: 0.9rem; color: #666; }
+        .strategy-card .example {
+            margin-top: 12px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        /* 서포트 설명 */
+        .support-visual {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .support-visual h4 { margin-bottom: 16px; }
+        .support-demo {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            align-items: flex-end;
+            margin: 20px 0;
+        }
+        .support-item { text-align: center; }
+        .model-with-support {
+            width: 100px;
+            height: 80px;
+            position: relative;
+        }
+        .model-body {
+            width: 100%;
+            height: 40px;
+            background: #667eea;
+            position: absolute;
+            top: 0;
+        }
+        .model-overhang {
+            width: 30px;
+            height: 40px;
+            background: #667eea;
+            position: absolute;
+            top: 40px;
+            right: 0;
+        }
+        .support-structure {
+            width: 30px;
+            height: 40px;
+            background: repeating-linear-gradient(
+                0deg,
+                #ff9800,
+                #ff9800 2px,
+                transparent 2px,
+                transparent 6px
+            );
+            position: absolute;
+            bottom: 0;
+            right: 0;
+        }
+
+        .summary-box { background: linear-gradient(135deg, #96CEB4 0%, #7ab89e 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #e8f5e9; border-left: 4px solid #96CEB4; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #2e7d32; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #96CEB4; color: #96CEB4; }
+
+        @media (max-width: 600px) {
+            .strategy-cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 4</a><span>/</span><span style="color: #333;">토픽 08</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 4 · 토픽 08</span>
+            <h1>경사가 45도 넘으면 무너진다고?</h1>
+            <p class="subtitle">오버행과 서포트를 고려한 설계</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 오버행이 뭐야?</h2>
+            <div class="chat">
+                <div class="q">왜 기울기가 문제야?</div>
+                <div class="a">
+                    <p><span class="highlight">공중에 뜨는 부분</span>을 오버행(Overhang)이라고 해!</p>
+
+                    <div class="overhang-visual">
+                        <h4">📐 기울기별 출력 가능 여부</h4>
+                        <div class="angle-demos">
+                            <div class="angle-demo">
+                                <div class="angle-shape">
+                                    <div class="angle-base"></div>
+                                    <div class="angle-overhang deg30"></div>
+                                </div>
+                                <div class="angle-label ok">30°<br>✓ OK</div>
+                            </div>
+                            <div class="angle-demo">
+                                <div class="angle-shape">
+                                    <div class="angle-base"></div>
+                                    <div class="angle-overhang deg45"></div>
+                                </div>
+                                <div class="angle-label warn">45°<br>⚠️ 한계</div>
+                            </div>
+                            <div class="angle-demo">
+                                <div class="angle-shape">
+                                    <div class="angle-base"></div>
+                                    <div class="angle-overhang deg60"></div>
+                                </div>
+                                <div class="angle-label bad">60°+<br>❌ 서포트 필요</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>FDM 프린터는 아래서 위로 쌓아 올리니까, <span class="key-point">받쳐줄 게 없으면 처짐</span>!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 45도 규칙</h2>
+            <div class="chat">
+                <div class="q">정확히 몇 도까지 돼?</div>
+                <div class="a">
+                    <div class="rule-box">
+                        <div class="big-number">45<span class="degree">°</span></div>
+                        <p>이 각도까지는 서포트 없이 출력 가능!</p>
+                    </div>
+
+                    <p><strong>45도 규칙</strong>: 수직에서 45도 이내의 기울기는 대부분 서포트 없이 OK!</p>
+
+                    <div class="insight-box">
+                        <h4">💡 원리</h4>
+                        <p>각 층이 이전 층 위에 약 <strong>50%</strong> 이상 겹치면 지지됨.<br>
+                        45도면 딱 50% 겹침!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 설계 전략</h2>
+            <div class="chat">
+                <div class="q">서포트 없이 출력하려면?</div>
+                <div class="a">
+                    <div class="strategy-cards">
+                        <div class="strategy-card">
+                            <h5>🔄 모델 회전</h5>
+                            <p>출력 방향을 바꿔서 오버행 줄이기</p>
+                            <div class="example">예: 눕혀서 출력하면 서포트 불필요</div>
+                        </div>
+                        <div class="strategy-card">
+                            <h5">📐 각도 수정</h5>
+                            <p>60° 기울기를 45°로 변경</p>
+                            <div class="example">예: 급경사를 완만하게 설계</div>
+                        </div>
+                        <div class="strategy-card">
+                            <h5">🔲 분할 출력</h5>
+                            <p>복잡한 형태를 나눠서 출력 후 조립</p>
+                            <div class="example">예: 위아래로 나눠서 붙이기</div>
+                        </div>
+                        <div class="strategy-card">
+                            <h5">🏗️ 구조 변경</h5>
+                            <p>브릿지, 아치 등 자립 구조로 변경</p>
+                            <div class="example">예: 90° 천장 → 아치형으로</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 서포트가 필요할 때</h2>
+            <div class="chat">
+                <div class="q">어쩔 수 없이 필요하면?</div>
+                <div class="a">
+                    <div class="support-visual">
+                        <h4">🏗️ 서포트 구조</h4>
+                        <div class="support-demo">
+                            <div class="support-item">
+                                <div class="model-with-support">
+                                    <div class="model-body"></div>
+                                    <div class="model-overhang"></div>
+                                    <div class="support-structure"></div>
+                                </div>
+                                <p style="margin-top: 12px; font-size: 0.85rem;">서포트가 오버행을<br>받쳐줌</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>설계 시 고려사항:</p>
+                    <ul>
+                        <li><strong>서포트 제거</strong> 공간 확보 (손이 들어갈 곳)</li>
+                        <li><strong>서포트 자국</strong>이 안 보이는 면에 배치</li>
+                        <li><strong>트리 서포트</strong> 설정으로 제거 쉽게</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>45도 규칙</strong>: 45° 이내는 서포트 불필요</li>
+                <li><strong>오버행</strong>: 공중에 뜨는 부분</li>
+                <li>설계 시 <strong>출력 방향</strong> 미리 고려</li>
+                <li>가능하면 <strong>서포트 없이</strong> 설계</li>
+                <li>필요 시 <strong>제거 쉬운 위치</strong>에 배치</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4">🤔 다음 토픽 예고</h4>
+            <p>설계 다 했어! 이제 뭐 해?<br><strong>"STL로 어떻게 내보내?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic07/">← 이전: 설계 제약</a>
+            <a href="../topic09/">다음: STL 내보내기 →</a>
+        </nav>
+    </div>
+</body>
+</html>

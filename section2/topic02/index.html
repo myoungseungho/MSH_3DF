@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SLA/DLP - 빛으로 굳힌다고? - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #4ECDC4; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #e0f7f6; border-left: 4px solid #4ECDC4; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #00897b; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #e0f7f6; padding: 2px 6px; border-radius: 4px; color: #00897b; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* SLA vs DLP 비교 */
+        .tech-compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .tech-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            border: 2px solid #eee;
+            transition: all 0.3s;
+        }
+        .tech-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+        .tech-card h4 { color: #764ba2; margin-bottom: 12px; font-size: 1.3rem; }
+        .tech-card .icon { font-size: 3rem; margin-bottom: 12px; }
+        .tech-card p { font-size: 0.9rem; color: #666; margin-bottom: 12px; }
+        .tech-card .speed { background: #f0f4ff; padding: 8px 16px; border-radius: 20px; display: inline-block; font-size: 0.85rem; color: #667eea; }
+
+        /* 레진 프린팅 시각화 */
+        .resin-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        .resin-visual h4 { color: white; text-align: center; margin-bottom: 20px; }
+        .resin-diagram {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            margin: 0 auto;
+        }
+        .resin-tank {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            height: 100px;
+            background: linear-gradient(180deg, rgba(138,43,226,0.3) 0%, rgba(138,43,226,0.6) 100%);
+            border: 3px solid rgba(138,43,226,0.8);
+            border-radius: 0 0 12px 12px;
+            overflow: hidden;
+        }
+        .resin-liquid {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80%;
+            background: linear-gradient(180deg, #9b59b6 0%, #8e44ad 100%);
+            animation: resinWave 2s ease-in-out infinite;
+        }
+        @keyframes resinWave {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        .uv-light {
+            position: absolute;
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 60px;
+            background: rgba(138,43,226,0.3);
+            clip-path: polygon(30% 100%, 70% 100%, 100% 0%, 0% 0%);
+            animation: uvPulse 1s ease-in-out infinite;
+        }
+        @keyframes uvPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+        .uv-source {
+            position: absolute;
+            bottom: 180px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 30px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            border-radius: 4px;
+            box-shadow: 0 0 20px rgba(138,43,226,0.5);
+        }
+        .build-plate {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 15px;
+            background: #555;
+            border-radius: 4px;
+        }
+        .cured-model {
+            position: absolute;
+            top: 55px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            background: linear-gradient(180deg, #e0e0e0, #bbb);
+            border-radius: 0 0 8px 8px;
+            animation: modelGrow 3s ease-out infinite;
+        }
+        @keyframes modelGrow {
+            0% { height: 0; }
+            80% { height: 80px; }
+            100% { height: 80px; }
+        }
+        .resin-labels {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            color: white;
+            font-size: 0.8rem;
+        }
+
+        /* 후처리 단계 */
+        .post-process {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .process-step {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #eee;
+        }
+        .process-step .num {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            font-weight: 700;
+        }
+        .process-step h5 { margin-bottom: 8px; color: #333; }
+        .process-step p { font-size: 0.85rem; color: #666; }
+
+        /* FDM vs 레진 비교 */
+        .comparison-table {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .comparison-table table { width: 100%; border-collapse: collapse; }
+        .comparison-table th, .comparison-table td { padding: 14px; text-align: center; border-bottom: 1px solid #eee; }
+        .comparison-table th { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .comparison-table tr:last-child td { border-bottom: none; }
+        .comparison-table .winner { background: #e8f5e9; color: #2e7d32; font-weight: 600; }
+
+        .summary-box { background: linear-gradient(135deg, #4ECDC4 0%, #44a08d 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #e0f7f6; border-left: 4px solid #4ECDC4; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #00897b; margin-bottom: 8px; }
+        .warning-box { background: #fff3e0; border-left: 4px solid #ff9800; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .warning-box h4 { color: #e65100; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #4ECDC4; color: #4ECDC4; }
+
+        @media (max-width: 600px) {
+            .tech-compare, .post-process { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 2</a><span>/</span><span style="color: #333;">토픽 02</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 2 · 토픽 02</span>
+            <h1>SLA/DLP? 빛으로 굳힌다고?</h1>
+            <p class="subtitle">레진 프린터의 세계 - 정밀함의 끝판왕</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 레진 프린터가 뭐야?</h2>
+            <div class="chat">
+                <div class="q">레진 프린터는 FDM이랑 뭐가 달라?</div>
+                <div class="a">
+                    <p>FDM은 <span class="highlight">플라스틱 실을 녹여서</span> 쌓지만,</p>
+                    <p>레진 프린터는 <span class="key-point">액체 레진을 빛으로 굳혀서</span> 만들어!</p>
+
+                    <div class="resin-visual">
+                        <h4>💡 레진 프린터 작동 원리</h4>
+                        <div class="resin-diagram">
+                            <div class="build-plate"></div>
+                            <div class="cured-model"></div>
+                            <div class="uv-light"></div>
+                            <div class="uv-source"></div>
+                            <div class="resin-tank">
+                                <div class="resin-liquid"></div>
+                            </div>
+                        </div>
+                        <div class="resin-labels">
+                            <span>빌드 플레이트 ↑</span>
+                            <span>UV 광원</span>
+                            <span>레진 탱크 ↓</span>
+                        </div>
+                    </div>
+
+                    <p>아래서 UV 빛을 쏘면 레진이 굳고, 플레이트가 위로 올라가면서 층이 쌓여!</p>
+                    <p>(FDM과 반대로 <strong>위에서 아래로</strong> 출력물이 자라남)</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: SLA vs DLP 차이</h2>
+            <div class="chat">
+                <div class="q">SLA랑 DLP는 뭐가 다른 거야?</div>
+                <div class="a">
+                    <p>둘 다 빛으로 굳히는 건 같은데, <span class="highlight">빛을 쏘는 방식</span>이 달라!</p>
+
+                    <div class="tech-compare">
+                        <div class="tech-card">
+                            <div class="icon">🔦</div>
+                            <h4>SLA</h4>
+                            <p><strong>레이저</strong>가 한 점씩 그려가며 굳힘</p>
+                            <p>펜으로 선 긋듯이!</p>
+                            <div class="speed">속도: 느림 / 정밀도: 최고</div>
+                        </div>
+                        <div class="tech-card">
+                            <div class="icon">📺</div>
+                            <h4>DLP/LCD</h4>
+                            <p><strong>화면 전체</strong>를 한 번에 비춤</p>
+                            <p>도장 찍듯이!</p>
+                            <div class="speed">속도: 빠름 / 정밀도: 좋음</div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 요즘 트렌드</h4>
+                        <p>가정용 레진 프린터는 대부분 <strong>LCD 방식</strong>이야. DLP보다 저렴하면서 품질도 좋아서 가성비 최고!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 레진 프린터 후처리</h2>
+            <div class="chat">
+                <div class="q">레진은 뽑으면 바로 쓸 수 있어?</div>
+                <div class="a">
+                    <p><span class="key-point">아니!</span> FDM보다 후처리가 필수야.</p>
+
+                    <div class="post-process">
+                        <div class="process-step">
+                            <div class="num">1</div>
+                            <h5>세척</h5>
+                            <p>IPA(이소프로필알코올)로 미경화 레진 제거</p>
+                        </div>
+                        <div class="process-step">
+                            <div class="num">2</div>
+                            <h5>2차 경화</h5>
+                            <p>UV 램프로 완전히 굳힘 (5~15분)</p>
+                        </div>
+                        <div class="process-step">
+                            <div class="num">3</div>
+                            <h5>서포트 제거</h5>
+                            <p>니퍼로 지지대 잘라내기</p>
+                        </div>
+                    </div>
+
+                    <div class="warning-box">
+                        <h4>⚠️ 안전 주의!</h4>
+                        <p>미경화 레진은 피부에 닿으면 안 돼! 반드시 <strong>니트릴 장갑</strong> 착용하고, 환기 잘 시켜야 해.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: FDM vs 레진 비교</h2>
+            <div class="chat">
+                <div class="q">그래서 뭘 사야 해?</div>
+                <div class="a">
+                    <div class="comparison-table">
+                        <table>
+                            <tr>
+                                <th>비교 항목</th>
+                                <th>FDM</th>
+                                <th>레진 (SLA/DLP)</th>
+                            </tr>
+                            <tr>
+                                <td>정밀도</td>
+                                <td>보통</td>
+                                <td class="winner">매우 높음</td>
+                            </tr>
+                            <tr>
+                                <td>표면 품질</td>
+                                <td>거침</td>
+                                <td class="winner">매끄러움</td>
+                            </tr>
+                            <tr>
+                                <td>재료 가격</td>
+                                <td class="winner">저렴</td>
+                                <td>비쌈</td>
+                            </tr>
+                            <tr>
+                                <td>출력 크기</td>
+                                <td class="winner">큼</td>
+                                <td>작음</td>
+                            </tr>
+                            <tr>
+                                <td>후처리</td>
+                                <td class="winner">간단</td>
+                                <td>복잡</td>
+                            </tr>
+                            <tr>
+                                <td>안전성</td>
+                                <td class="winner">안전</td>
+                                <td>주의 필요</td>
+                            </tr>
+                            <tr>
+                                <td>추천 용도</td>
+                                <td>기능성 부품, 큰 물체</td>
+                                <td>피규어, 미니어처, 정밀품</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 결론</h4>
+                        <p><strong>입문자 → FDM</strong> (쉽고, 안전하고, 저렴)<br>
+                        <strong>정밀한 작품 원하면 → 레진</strong> (피규어, 미니어처 등)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>레진 프린터</strong> = UV 빛으로 액체 레진을 굳히는 방식</li>
+                <li><strong>SLA</strong>: 레이저로 한 점씩 / <strong>DLP/LCD</strong>: 화면 전체 한 번에</li>
+                <li>정밀도 최고, 표면 매끄러움</li>
+                <li>단점: 후처리 필수, 안전 주의, 재료비 비쌈</li>
+                <li>피규어, 미니어처, 주얼리에 최적</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>FDM, 레진 말고 다른 방식도 있어?<br><strong>"SLS? 가루를 레이저로 굳힌다고?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic01/">← 이전: FDM이란?</a>
+            <a href="../topic03/">다음: SLS/SLM이란? →</a>
+        </nav>
+    </div>
+</body>
+</html>

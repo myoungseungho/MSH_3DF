@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Klipper, 인풋 셰이퍼 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #778BEB; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #f5f6fd; border-left: 4px solid #778BEB; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #4a5180; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #f5f6fd; padding: 2px 6px; border-radius: 4px; color: #4a5180; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 속도 비교 */
+        .speed-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .speed-visual h4 { text-align: center; margin-bottom: 20px; }
+        .speed-compare {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .speed-box {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+        }
+        .speed-box .speed {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #778BEB;
+            margin-bottom: 8px;
+        }
+        .speed-box .label { font-size: 0.9rem; }
+
+        /* Klipper 기능 */
+        .feature-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .feature-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid #eee;
+        }
+        .feature-card h5 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .feature-card p { font-size: 0.85rem; color: #666; }
+
+        /* 인풋 셰이퍼 설명 */
+        .shaper-box {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #778BEB;
+        }
+        .shaper-box h4 { margin-bottom: 16px; }
+        .shaper-demo {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 20px 0;
+        }
+        .wave {
+            text-align: center;
+        }
+        .wave .icon { font-size: 2rem; margin-bottom: 8px; }
+        .wave .label { font-size: 0.8rem; color: #666; }
+
+        .summary-box { background: linear-gradient(135deg, #778BEB 0%, #6574d4 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #f5f6fd; border-left: 4px solid #778BEB; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #4a5180; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #778BEB; color: #4a5180; }
+
+        @media (max-width: 600px) {
+            .speed-compare, .feature-cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 7</a><span>/</span><span style="color: #333;">토픽 06</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 7 · 토픽 06</span>
+            <h1>출력 속도를 2배로 올릴 수 있다고?</h1>
+            <p class="subtitle">Klipper, 인풋 셰이퍼</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: Klipper란?</h2>
+            <div class="chat">
+                <div class="q">속도를 2배로?</div>
+                <div class="a">
+                    <div class="speed-visual">
+                        <h4>⚡ Klipper 펌웨어</h4>
+                        <div class="speed-compare">
+                            <div class="speed-box">
+                                <div class="speed">60mm/s</div>
+                                <div class="label">Marlin (일반)</div>
+                            </div>
+                            <div class="speed-box">
+                                <div class="speed">150mm/s+</div>
+                                <div class="label">Klipper</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p><span class="highlight">Klipper</span>는 라즈베리파이에서 실행되는<br>
+                    고성능 3D 프린터 펌웨어야!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: Klipper 장점</h2>
+            <div class="chat">
+                <div class="q">뭐가 좋은데?</div>
+                <div class="a">
+                    <div class="feature-cards">
+                        <div class="feature-card">
+                            <h5>🚀 빠른 계산</h5>
+                            <p>라즈베리파이의 강력한 CPU로 복잡한 계산 처리</p>
+                        </div>
+                        <div class="feature-card">
+                            <h5">📉 인풋 셰이퍼</h5>
+                            <p>진동 보정으로 고스팅 제거, 고속에서도 선명</p>
+                        </div>
+                        <div class="feature-card">
+                            <h5">🔧 설정 변경 쉬움</h5>
+                            <p>펌웨어 재컴파일 없이 설정 파일 수정</p>
+                        </div>
+                        <div class="feature-card">
+                            <h5">🖥️ 웹 인터페이스</h5>
+                            <p>브라우저에서 프린터 제어, 모니터링</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 인풋 셰이퍼</h2>
+            <div class="chat">
+                <div class="q">고스팅이 뭐야?</div>
+                <div class="a">
+                    <div class="shaper-box">
+                        <h4>📉 인풋 셰이퍼 (Input Shaper)</h4>
+                        <div class="shaper-demo">
+                            <div class="wave">
+                                <div class="icon">〰️</div>
+                                <div class="label">진동 발생<br>(고스팅)</div>
+                            </div>
+                            <div style="font-size: 2rem; align-self: center;">→</div>
+                            <div class="wave">
+                                <div class="icon">➖</div>
+                                <div class="label">진동 상쇄<br>(선명)</div>
+                            </div>
+                        </div>
+                        <p>빠른 움직임에서 발생하는 <strong>진동(울림)</strong>을<br>
+                        반대 신호로 상쇄시켜서 표면을 깨끗하게!</p>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 고스팅이란?</h4>
+                        <p>모서리 주변에 생기는 <strong>파도 무늬</strong>야.<br>
+                        빠른 방향 전환 시 진동 때문에 발생해.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 도입 방법</h2>
+            <div class="chat">
+                <div class="q">어떻게 설치해?</div>
+                <div class="a">
+                    <ol>
+                        <li><strong>라즈베리파이</strong> 준비 (3B+ 이상 권장)</li>
+                        <li><strong>KIAUH</strong>로 Klipper, Moonraker, Mainsail 설치</li>
+                        <li>프린터별 <strong>printer.cfg</strong> 설정</li>
+                        <li><strong>가속도계</strong>로 진동 측정 (ADXL345)</li>
+                        <li>인풋 셰이퍼 <strong>자동 튜닝</strong></li>
+                    </ol>
+
+                    <p><span class="key-point">입문용</span>으로 Sonic Pad, BTT Pi도 있어!<br>
+                    올인원 솔루션으로 설치가 더 쉬워.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 Klipper 요약</h3>
+            <ul>
+                <li><strong>Klipper</strong>: 라즈베리파이 기반 고성능 펌웨어</li>
+                <li><strong>속도</strong>: 150mm/s+ 가능</li>
+                <li><strong>인풋 셰이퍼</strong>: 고스팅(진동) 제거</li>
+                <li><strong>웹 UI</strong>: 브라우저 제어</li>
+                <li>필요: 라즈베리파이 + 가속도계</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>밖에서도 출력 상태를 보고 싶어!<br><strong>"OctoPrint와 원격 모니터링"</strong>을 알아보자!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic05/">← 이전: 분할 출력</a>
+            <a href="../topic07/">다음: 원격 모니터링 →</a>
+        </nav>
+    </div>
+</body>
+</html>

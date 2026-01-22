@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>슬라이싱 원리 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #F4D03F; color: #333; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fffde7; border-left: 4px solid #F4D03F; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #827717; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #fffde7; padding: 2px 6px; border-radius: 4px; color: #827717; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 빵 슬라이싱 비유 */
+        .bread-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+            text-align: center;
+        }
+        .bread-visual h4 { margin-bottom: 24px; }
+        .bread-demo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        .bread-whole {
+            width: 100px;
+            height: 120px;
+            background: linear-gradient(135deg, #D4A574 0%, #C19660 100%);
+            border-radius: 40px 40px 8px 8px;
+        }
+        .bread-sliced {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .bread-slice {
+            width: 100px;
+            height: 12px;
+            background: linear-gradient(135deg, #D4A574 0%, #C19660 100%);
+            border-radius: 20px 20px 4px 4px;
+            animation: sliceFloat 2s ease-in-out infinite;
+        }
+        .bread-slice:nth-child(1) { animation-delay: 0s; }
+        .bread-slice:nth-child(2) { animation-delay: 0.1s; }
+        .bread-slice:nth-child(3) { animation-delay: 0.2s; }
+        .bread-slice:nth-child(4) { animation-delay: 0.3s; }
+        .bread-slice:nth-child(5) { animation-delay: 0.4s; }
+        .bread-slice:nth-child(6) { animation-delay: 0.5s; }
+        @keyframes sliceFloat {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+        .bread-arrow { font-size: 2rem; color: #F4D03F; }
+
+        /* 레이어 높이 비교 */
+        .layer-compare {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .layer-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            border: 2px solid #eee;
+        }
+        .layer-card h5 { margin-bottom: 12px; }
+        .layer-demo {
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            margin-bottom: 12px;
+        }
+        .layer-line {
+            background: #667eea;
+            border-radius: 2px;
+            margin: 1px 0;
+        }
+        .layer-card.fine .layer-line { height: 3px; }
+        .layer-card.medium .layer-line { height: 6px; }
+        .layer-card.fast .layer-line { height: 10px; }
+        .layer-info { font-size: 0.85rem; color: #666; }
+        .layer-info strong { display: block; color: #333; margin-bottom: 4px; }
+
+        /* 슬라이싱 결과 */
+        .result-visual {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .result-visual h4 { margin-bottom: 16px; }
+        .result-items {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        .result-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+        .result-item .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #F4D03F;
+        }
+        .result-item .label { font-size: 0.85rem; color: #666; }
+
+        .summary-box { background: linear-gradient(135deg, #F4D03F 0%, #d4b435 100%); color: #333; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #fffde7; border-left: 4px solid #F4D03F; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #827717; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #F4D03F; color: #827717; }
+
+        @media (max-width: 600px) {
+            .layer-compare, .result-items { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 5</a><span>/</span><span style="color: #333;">토픽 02</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 5 · 토픽 02</span>
+            <h1>빵을 얇게 써는 것처럼 3D 모델을 자른다고?</h1>
+            <p class="subtitle">슬라이싱의 원리 이해하기</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 슬라이싱 = 썰기</h2>
+            <div class="chat">
+                <div class="q">슬라이싱이 정확히 뭐야?</div>
+                <div class="a">
+                    <p>말 그대로 <span class="highlight">얇게 써는 것</span>이야!</p>
+
+                    <div class="bread-visual">
+                        <h4>🍞 빵 슬라이싱 = 3D 슬라이싱</h4>
+                        <div class="bread-demo">
+                            <div class="bread-whole"></div>
+                            <span class="bread-arrow">→</span>
+                            <div class="bread-sliced">
+                                <div class="bread-slice"></div>
+                                <div class="bread-slice"></div>
+                                <div class="bread-slice"></div>
+                                <div class="bread-slice"></div>
+                                <div class="bread-slice"></div>
+                                <div class="bread-slice"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>3D 모델을 <span class="key-point">수평으로 잘라서</span> 층층이 쌓을 수 있게 만드는 거야!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 레이어 높이</h2>
+            <div class="chat">
+                <div class="q">얼마나 얇게 잘라?</div>
+                <div class="a">
+                    <p><span class="highlight">레이어 높이</span>로 결정해! 보통 0.1~0.3mm</p>
+
+                    <div class="layer-compare">
+                        <div class="layer-card fine">
+                            <h5>정밀 출력</h5>
+                            <div class="layer-demo">
+                                <div class="layer-line"></div>
+                                <div class="layer-line"></div>
+                                <div class="layer-line"></div>
+                                <div class="layer-line"></div>
+                                <div class="layer-line"></div>
+                                <div class="layer-line"></div>
+                                <div class="layer-line"></div>
+                                <div class="layer-line"></div>
+                            </div>
+                            <div class="layer-info">
+                                <strong>0.1mm</strong>
+                                매끄러움 / 오래 걸림
+                            </div>
+                        </div>
+                        <div class="layer-card medium">
+                            <h5>일반 출력</h5>
+                            <div class="layer-demo">
+                                <div class="layer-line"></div>
+                                <div class="layer-line"></div>
+                                <div class="layer-line"></div>
+                                <div class="layer-line"></div>
+                                <div class="layer-line"></div>
+                            </div>
+                            <div class="layer-info">
+                                <strong>0.2mm (권장)</strong>
+                                밸런스 / 범용
+                            </div>
+                        </div>
+                        <div class="layer-card fast">
+                            <h5>빠른 출력</h5>
+                            <div class="layer-demo">
+                                <div class="layer-line"></div>
+                                <div class="layer-line"></div>
+                                <div class="layer-line"></div>
+                            </div>
+                            <div class="layer-info">
+                                <strong>0.3mm</strong>
+                                거침 / 빠름
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 계산 예시</h4>
+                        <p>높이 50mm 모델을 0.2mm로 슬라이싱하면?<br>
+                        50 ÷ 0.2 = <strong>250층</strong>!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 슬라이싱 결과</h2>
+            <div class="chat">
+                <div class="q">슬라이싱하면 뭐가 나와?</div>
+                <div class="a">
+                    <div class="result-visual">
+                        <h4>📊 슬라이싱 결과 예시</h4>
+                        <div class="result-items">
+                            <div class="result-item">
+                                <div class="value">250</div>
+                                <div class="label">레이어 수</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="value">2h 30m</div>
+                                <div class="label">예상 시간</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="value">45g</div>
+                                <div class="label">필라멘트 사용량</div>
+                            </div>
+                            <div class="result-item">
+                                <div class="value">15m</div>
+                                <div class="label">총 이동 거리</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>슬라이서는 <span class="highlight">출력 전에 모든 정보</span>를 미리 계산해줘!</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>슬라이싱</strong> = 3D 모델을 층층이 자르기</li>
+                <li><strong>레이어 높이</strong>: 0.1mm(정밀) ~ 0.3mm(빠름)</li>
+                <li><strong>0.2mm</strong>가 범용 권장값</li>
+                <li>얇을수록 <strong>정밀하지만 오래</strong> 걸림</li>
+                <li>시간, 재료량 <strong>미리 계산</strong> 가능</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>슬라이서 프로그램을 써야 하는데...<br><strong>"Cura? PrusaSlicer? 뭘 깔아야 해?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic01/">← 이전: 슬라이서 필요성</a>
+            <a href="../topic03/">다음: 슬라이서 종류 →</a>
+        </nav>
+    </div>
+</body>
+</html>

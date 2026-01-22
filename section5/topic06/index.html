@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>인필 설정 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #F4D03F; color: #333; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fffde7; border-left: 4px solid #F4D03F; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #827717; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #fffde7; padding: 2px 6px; border-radius: 4px; color: #827717; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 인필 시각화 */
+        .infill-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .infill-visual h4 { text-align: center; margin-bottom: 24px; }
+        .infill-compare {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+        .infill-item { text-align: center; }
+        .infill-box {
+            width: 80px;
+            height: 80px;
+            border: 3px solid #667eea;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        .infill-box.p0 { background: transparent; }
+        .infill-box.p15 {
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 8px,
+                #667eea 8px,
+                #667eea 10px
+            );
+        }
+        .infill-box.p50 {
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 4px,
+                #667eea 4px,
+                #667eea 6px
+            );
+        }
+        .infill-box.p100 { background: #667eea; }
+        .infill-label { font-size: 0.85rem; }
+
+        /* 인필 패턴 */
+        .pattern-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .pattern-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #eee;
+        }
+        .pattern-card .pattern-demo {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 12px;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+        }
+        .pattern-card .pattern-demo.grid {
+            background: repeating-linear-gradient(0deg, transparent, transparent 8px, #667eea 8px, #667eea 10px),
+                        repeating-linear-gradient(90deg, transparent, transparent 8px, #667eea 8px, #667eea 10px);
+        }
+        .pattern-card .pattern-demo.gyroid {
+            background: radial-gradient(circle at 30% 30%, #667eea 10%, transparent 10%),
+                        radial-gradient(circle at 70% 70%, #667eea 10%, transparent 10%);
+            background-size: 15px 15px;
+        }
+        .pattern-card .pattern-demo.honeycomb {
+            background: radial-gradient(circle, transparent 40%, #667eea 40%, #667eea 50%, transparent 50%);
+            background-size: 12px 12px;
+        }
+        .pattern-card h5 { margin-bottom: 4px; }
+        .pattern-card p { font-size: 0.8rem; color: #666; }
+
+        /* 추천 가이드 */
+        .recommend-table {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .recommend-table table { width: 100%; border-collapse: collapse; }
+        .recommend-table th, .recommend-table td {
+            padding: 14px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+        .recommend-table th { background: #f8f9fa; }
+        .recommend-table td:first-child { text-align: left; }
+
+        .summary-box { background: linear-gradient(135deg, #F4D03F 0%, #d4b435 100%); color: #333; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #fffde7; border-left: 4px solid #F4D03F; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #827717; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #F4D03F; color: #827717; }
+
+        @media (max-width: 600px) {
+            .pattern-cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 5</a><span>/</span><span style="color: #333;">토픽 06</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 5 · 토픽 06</span>
+            <h1>내부를 15%만 채워도 튼튼하다고?</h1>
+            <p class="subtitle">인필 설정의 마법</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 인필이 뭐야?</h2>
+            <div class="chat">
+                <div class="q">출력물 내부가 비어있어?</div>
+                <div class="a">
+                    <p><span class="highlight">인필(Infill)</span> = 내부 채움!<br>
+                    100% 꽉 채우지 않아도 충분히 튼튼해.</p>
+
+                    <div class="infill-visual">
+                        <h4>🔲 인필 밀도별 비교</h4>
+                        <div class="infill-compare">
+                            <div class="infill-item">
+                                <div class="infill-box p0"></div>
+                                <div class="infill-label">0%<br>속 빔</div>
+                            </div>
+                            <div class="infill-item">
+                                <div class="infill-box p15"></div>
+                                <div class="infill-label">15%<br>일반</div>
+                            </div>
+                            <div class="infill-item">
+                                <div class="infill-box p50"></div>
+                                <div class="infill-label">50%<br>튼튼</div>
+                            </div>
+                            <div class="infill-item">
+                                <div class="infill-box p100"></div>
+                                <div class="infill-label">100%<br>꽉 참</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p><span class="key-point">15~20%</span>면 대부분 충분해!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 인필 패턴</h2>
+            <div class="chat">
+                <div class="q">채우는 방식도 다양해?</div>
+                <div class="a">
+                    <div class="pattern-cards">
+                        <div class="pattern-card">
+                            <div class="pattern-demo grid"></div>
+                            <h5>Grid (격자)</h5>
+                            <p>가장 기본<br>빠름</p>
+                        </div>
+                        <div class="pattern-card">
+                            <div class="pattern-demo gyroid"></div>
+                            <h5">Gyroid</h5>
+                            <p>모든 방향 강함<br>권장</p>
+                        </div>
+                        <div class="pattern-card">
+                            <div class="pattern-demo honeycomb"></div>
+                            <h5">Honeycomb</h5>
+                            <p>벌집 구조<br>튼튼함</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4">💡 추천</h4>
+                        <p><strong>Gyroid</strong>: 모든 방향에서 균일한 강도<br>
+                        슬라이서 기본값이 대부분 좋아!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 얼마나 채울까?</h2>
+            <div class="chat">
+                <div class="q">상황별로 알려줘</div>
+                <div class="a">
+                    <div class="recommend-table">
+                        <table>
+                            <tr>
+                                <th>용도</th>
+                                <th>인필 %</th>
+                                <th>예시</th>
+                            </tr>
+                            <tr>
+                                <td>장식용</td>
+                                <td>10-15%</td>
+                                <td>피규어, 꽃병</td>
+                            </tr>
+                            <tr>
+                                <td>일반 사용</td>
+                                <td>15-20%</td>
+                                <td>케이스, 홀더</td>
+                            </tr>
+                            <tr>
+                                <td>기능성 부품</td>
+                                <td>30-50%</td>
+                                <td>기어, 브라켓</td>
+                            </tr>
+                            <tr>
+                                <td>고강도 필요</td>
+                                <td>50-100%</td>
+                                <td>공구, 하중 부품</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <p><span class="key-point">20%를 기본</span>으로,<br>
+                    힘받는 부품만 더 높여!</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>인필</strong> = 내부 채움 밀도</li>
+                <li>대부분 <strong>15-20%</strong>면 충분</li>
+                <li>패턴: <strong>Gyroid</strong> 추천</li>
+                <li>인필 높이면 <strong>시간↑, 재료↑, 강도↑</strong></li>
+                <li>100%는 거의 <strong>필요 없음</strong></li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4">🤔 다음 토픽 예고</h4>
+            <p>서포트 위치를 바꿀 수 있어?<br><strong>"서포트를 내가 직접 배치할 수 있다고?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic05/">← 이전: 속도 vs 품질</a>
+            <a href="../topic07/">다음: 수동 서포트 →</a>
+        </nav>
+    </div>
+</body>
+</html>

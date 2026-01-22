@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>입문자 추천 프린터 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #4ECDC4; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #e0f7f6; border-left: 4px solid #4ECDC4; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #00897b; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #e0f7f6; padding: 2px 6px; border-radius: 4px; color: #00897b; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* TOP 3 추천 */
+        .top-picks {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin: 30px 0;
+        }
+        .pick-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            border: 3px solid;
+            position: relative;
+            overflow: hidden;
+        }
+        .pick-card.gold { border-color: #ffd700; }
+        .pick-card.silver { border-color: #c0c0c0; }
+        .pick-card.bronze { border-color: #cd7f32; }
+        .pick-rank {
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+        }
+        .pick-card.gold .pick-rank { background: linear-gradient(135deg, #ffd700, #ffb347); }
+        .pick-card.silver .pick-rank { background: linear-gradient(135deg, #c0c0c0, #a8a8a8); }
+        .pick-card.bronze .pick-rank { background: linear-gradient(135deg, #cd7f32, #b8860b); }
+        .pick-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+        .pick-name h3 { font-size: 1.3rem; margin-bottom: 4px; }
+        .pick-name .brand { color: #666; font-size: 0.9rem; }
+        .pick-price {
+            background: #667eea;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 700;
+        }
+        .pick-features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+        .pick-feature {
+            text-align: center;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        .pick-feature .icon { font-size: 1.5rem; margin-bottom: 4px; }
+        .pick-feature .label { font-size: 0.8rem; color: #666; }
+        .pick-desc { color: #666; font-size: 0.95rem; line-height: 1.7; }
+        .pick-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-top: 12px;
+        }
+
+        /* 체크리스트 */
+        .checklist {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .checklist h4 { margin-bottom: 16px; color: #333; }
+        .checklist ul { list-style: none; padding: 0; }
+        .checklist li {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .checklist li:last-child { border-bottom: none; }
+        .checklist .check-icon {
+            width: 24px;
+            height: 24px;
+            background: #4caf50;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        /* 피해야 할 것 */
+        .avoid-box {
+            background: #ffebee;
+            border-left: 4px solid #ef5350;
+            border-radius: 0 16px 16px 0;
+            padding: 24px;
+            margin: 30px 0;
+        }
+        .avoid-box h4 { color: #c62828; margin-bottom: 12px; }
+        .avoid-box ul { list-style: none; padding: 0; }
+        .avoid-box li { padding: 8px 0; color: #666; padding-left: 24px; position: relative; }
+        .avoid-box li::before { content: '✗'; position: absolute; left: 0; color: #ef5350; font-weight: bold; }
+
+        .summary-box { background: linear-gradient(135deg, #4ECDC4 0%, #44a08d 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #e0f7f6; border-left: 4px solid #4ECDC4; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #00897b; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #4ECDC4; color: #4ECDC4; }
+
+        @media (max-width: 600px) {
+            .pick-features { grid-template-columns: 1fr; }
+            .pick-header { flex-direction: column; gap: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 2</a><span>/</span><span style="color: #333;">토픽 07</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 2 · 토픽 07</span>
+            <h1>완전 초보인데 뭘 사야 후회 안 해?</h1>
+            <p class="subtitle">2024년 입문자 추천 프린터 TOP 3</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 입문자 추천 TOP 3</h2>
+            <div class="chat">
+                <div class="q">고민 안 하고 그냥 추천해줘!</div>
+                <div class="a">
+                    <p>입문자가 <span class="highlight">후회 없이 선택할 수 있는</span> TOP 3를 뽑았어!</p>
+
+                    <div class="top-picks">
+                        <div class="pick-card gold">
+                            <div class="pick-rank">1st</div>
+                            <div class="pick-header">
+                                <div class="pick-name">
+                                    <h3>Bambu Lab A1 Mini</h3>
+                                    <span class="brand">밤부랩</span>
+                                </div>
+                                <div class="pick-price">~35만원</div>
+                            </div>
+                            <div class="pick-features">
+                                <div class="pick-feature">
+                                    <div class="icon">⚡</div>
+                                    <div class="label">초고속 출력</div>
+                                </div>
+                                <div class="pick-feature">
+                                    <div class="icon">🔧</div>
+                                    <div class="label">완전 자동화</div>
+                                </div>
+                                <div class="pick-feature">
+                                    <div class="icon">📱</div>
+                                    <div class="label">앱 연동</div>
+                                </div>
+                            </div>
+                            <p class="pick-desc">개봉 후 10분 만에 출력 가능! 오토 레벨링, 빠른 속도, 앱으로 원격 모니터링까지. 입문자가 겪는 대부분의 어려움을 해결해줘.</p>
+                            <span class="pick-badge">🏆 편의성 최고</span>
+                        </div>
+
+                        <div class="pick-card silver">
+                            <div class="pick-rank">2nd</div>
+                            <div class="pick-header">
+                                <div class="pick-name">
+                                    <h3>Creality Ender-3 V3 SE</h3>
+                                    <span class="brand">크리얼리티</span>
+                                </div>
+                                <div class="pick-price">~20만원</div>
+                            </div>
+                            <div class="pick-features">
+                                <div class="pick-feature">
+                                    <div class="icon">💰</div>
+                                    <div class="label">최저 가격</div>
+                                </div>
+                                <div class="pick-feature">
+                                    <div class="icon">📚</div>
+                                    <div class="label">정보 풍부</div>
+                                </div>
+                                <div class="pick-feature">
+                                    <div class="icon">🛠️</div>
+                                    <div class="label">부품 구하기 쉬움</div>
+                                </div>
+                            </div>
+                            <p class="pick-desc">가성비의 끝판왕! 20만원대에 오토 레벨링까지 탑재. 전 세계에서 가장 많이 팔린 시리즈라 문제 생기면 검색만 해도 답이 나와.</p>
+                            <span class="pick-badge">💰 가성비 최고</span>
+                        </div>
+
+                        <div class="pick-card bronze">
+                            <div class="pick-rank">3rd</div>
+                            <div class="pick-header">
+                                <div class="pick-name">
+                                    <h3>Anycubic Kobra 2 Neo</h3>
+                                    <span class="brand">애니큐빅</span>
+                                </div>
+                                <div class="pick-price">~25만원</div>
+                            </div>
+                            <div class="pick-features">
+                                <div class="pick-feature">
+                                    <div class="icon">⚖️</div>
+                                    <div class="label">균형 잡힌 성능</div>
+                                </div>
+                                <div class="pick-feature">
+                                    <div class="icon">🎨</div>
+                                    <div class="label">디자인 좋음</div>
+                                </div>
+                                <div class="pick-feature">
+                                    <div class="icon">🔄</div>
+                                    <div class="label">빠른 예열</div>
+                                </div>
+                            </div>
+                            <p class="pick-desc">Ender-3와 비슷한 가격대에서 약간 더 빠른 속도와 깔끔한 디자인. 크리얼리티의 좋은 대안이야.</p>
+                            <span class="pick-badge">⚖️ 밸런스 좋음</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 구매 전 체크리스트</h2>
+            <div class="chat">
+                <div class="q">사기 전에 확인할 거 있어?</div>
+                <div class="a">
+                    <div class="checklist">
+                        <h4>✅ 입문자 프린터 필수 체크리스트</h4>
+                        <ul>
+                            <li>
+                                <span class="check-icon">✓</span>
+                                <span><strong>오토 레벨링</strong> - 베드 높이 자동 조절 (필수!)</span>
+                            </li>
+                            <li>
+                                <span class="check-icon">✓</span>
+                                <span><strong>조립 완제품</strong> - 복잡한 조립 없이 바로 사용</span>
+                            </li>
+                            <li>
+                                <span class="check-icon">✓</span>
+                                <span><strong>한글 설명서</strong> - 국내 정발이면 Good</span>
+                            </li>
+                            <li>
+                                <span class="check-icon">✓</span>
+                                <span><strong>커뮤니티</strong> - 네이버 카페, 유튜브 정보 있는지</span>
+                            </li>
+                            <li>
+                                <span class="check-icon">✓</span>
+                                <span><strong>AS 가능 여부</strong> - 국내 AS 센터 있는지 확인</span>
+                            </li>
+                            <li>
+                                <span class="check-icon">✓</span>
+                                <span><strong>출력 크기</strong> - 최소 180×180×180mm 이상</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 이건 피해!</h2>
+            <div class="chat">
+                <div class="q">사면 안 되는 것도 있어?</div>
+                <div class="a">
+                    <div class="avoid-box">
+                        <h4>🚫 입문자가 피해야 할 것</h4>
+                        <ul>
+                            <li>이름 모를 중국 브랜드 (AS 불가)</li>
+                            <li>수동 레벨링만 있는 구형 모델</li>
+                            <li>5만원 이하 초저가 프린터</li>
+                            <li>DIY 키트 (완전 조립 필요)</li>
+                            <li>출력 크기 10cm 이하 미니 프린터</li>
+                            <li>리뷰/정보가 거의 없는 모델</li>
+                        </ul>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 현실적인 조언</h4>
+                        <p>"싸게 사서 공부하자"는 대부분 후회해. 10만원 아끼려다 결국 20만원짜리 다시 사게 돼. <strong>처음부터 제대로 된 거 사자!</strong></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>1위 Bambu A1 Mini</strong>: 편의성 최고 (~35만원)</li>
+                <li><strong>2위 Ender-3 V3 SE</strong>: 가성비 최고 (~20만원)</li>
+                <li><strong>3위 Kobra 2 Neo</strong>: 밸런스형 (~25만원)</li>
+                <li>필수: <strong>오토 레벨링 + 조립 완제품 + 커뮤니티</strong></li>
+                <li>10만원 아끼려다 후회하지 말고 <strong>제대로 시작하자!</strong></li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>추천은 알겠는데...<br><strong>"난 피규어 만들고 싶은데, 그래도 FDM 사야 해?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic06/">← 이전: 브랜드별 특징</a>
+            <a href="../topic08/">다음: 용도별 추천 →</a>
+        </nav>
+    </div>
+</body>
+</html>

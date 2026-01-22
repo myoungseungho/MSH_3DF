@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>슬라이서의 필요성 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #F4D03F; color: #333; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fffde7; border-left: 4px solid #F4D03F; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #827717; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #fffde7; padding: 2px 6px; border-radius: 4px; color: #827717; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 변환 플로우 */
+        .convert-flow {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .convert-flow h4 { text-align: center; margin-bottom: 24px; }
+        .flow-items {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .flow-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            min-width: 100px;
+        }
+        .flow-item .icon { font-size: 2.5rem; margin-bottom: 8px; }
+        .flow-item .label { font-size: 0.85rem; }
+        .flow-item .ext {
+            display: inline-block;
+            background: #F4D03F;
+            color: #333;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-top: 4px;
+        }
+        .flow-arrow { color: #F4D03F; font-size: 1.5rem; }
+
+        /* 비교 카드 */
+        .compare-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .compare-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid #eee;
+        }
+        .compare-card.stl { border-color: #e0e0e0; }
+        .compare-card.gcode { border-color: #F4D03F; }
+        .compare-card h5 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .compare-card ul { font-size: 0.9rem; color: #666; }
+        .compare-card li { padding: 4px 0; }
+
+        /* 슬라이서 역할 */
+        .role-list {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .role-list h4 { margin-bottom: 16px; }
+        .role-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .role-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        .role-item .icon {
+            width: 48px;
+            height: 48px;
+            background: #F4D03F;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .summary-box { background: linear-gradient(135deg, #F4D03F 0%, #d4b435 100%); color: #333; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #fffde7; border-left: 4px solid #F4D03F; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #827717; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #F4D03F; color: #827717; }
+
+        @media (max-width: 600px) {
+            .compare-cards { grid-template-columns: 1fr; }
+            .flow-items { flex-direction: column; }
+            .flow-arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 5</a><span>/</span><span style="color: #333;">토픽 01</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 5 · 토픽 01</span>
+            <h1>STL 파일을 프린터에 바로 넣으면 왜 안 돼?</h1>
+            <p class="subtitle">슬라이서가 필요한 이유</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 프린터는 STL을 모른다</h2>
+            <div class="chat">
+                <div class="q">STL 파일 있으면 바로 출력 안 돼?</div>
+                <div class="a">
+                    <p><span class="highlight">안 돼!</span> 프린터는 STL 파일을 이해 못 해.</p>
+
+                    <div class="convert-flow">
+                        <h4>📁 파일 변환이 필요한 이유</h4>
+                        <div class="flow-items">
+                            <div class="flow-item">
+                                <div class="icon">📐</div>
+                                <div class="label">3D 모델</div>
+                                <span class="ext">.STL</span>
+                            </div>
+                            <span class="flow-arrow">→</span>
+                            <div class="flow-item">
+                                <div class="icon">🔪</div>
+                                <div class="label">슬라이서</div>
+                            </div>
+                            <span class="flow-arrow">→</span>
+                            <div class="flow-item">
+                                <div class="icon">📄</div>
+                                <div class="label">명령어</div>
+                                <span class="ext">.GCODE</span>
+                            </div>
+                            <span class="flow-arrow">→</span>
+                            <div class="flow-item">
+                                <div class="icon">🖨️</div>
+                                <div class="label">프린터</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>프린터는 <span class="key-point">"어디로 이동해라, 얼마나 뽑아라"</span> 같은<br>
+                    구체적인 명령만 알아들어!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: STL vs G-code</h2>
+            <div class="chat">
+                <div class="q">뭐가 다른데?</div>
+                <div class="a">
+                    <div class="compare-cards">
+                        <div class="compare-card stl">
+                            <h5>📐 STL 파일</h5>
+                            <ul>
+                                <li>3D 형태 정보만 있음</li>
+                                <li>"이렇게 생겼어"</li>
+                                <li>표면을 삼각형으로 표현</li>
+                                <li>출력 방법은 모름</li>
+                            </ul>
+                        </div>
+                        <div class="compare-card gcode">
+                            <h5>📄 G-code 파일</h5>
+                            <ul>
+                                <li>출력 명령어 집합</li>
+                                <li>"X:10, Y:20으로 이동"</li>
+                                <li>온도, 속도 전부 포함</li>
+                                <li>프린터가 바로 실행</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 비유</h4>
+                        <p><strong>STL</strong> = 완성된 요리 사진<br>
+                        <strong>G-code</strong> = 상세한 레시피 (재료, 온도, 시간 포함)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 슬라이서의 역할</h2>
+            <div class="chat">
+                <div class="q">슬라이서가 정확히 뭘 해?</div>
+                <div class="a">
+                    <div class="role-list">
+                        <h4>🔪 슬라이서가 하는 일</h4>
+                        <div class="role-items">
+                            <div class="role-item">
+                                <div class="icon">📏</div>
+                                <span>모델을 수백~수천 층으로 자르기</span>
+                            </div>
+                            <div class="role-item">
+                                <div class="icon">🛤️</div>
+                                <span>각 층마다 노즐 이동 경로 계산</span>
+                            </div>
+                            <div class="role-item">
+                                <div class="icon">🌡️</div>
+                                <span>온도, 속도, 팬 설정 추가</span>
+                            </div>
+                            <div class="role-item">
+                                <div class="icon">🏗️</div>
+                                <span>서포트, 인필 자동 생성</span>
+                            </div>
+                            <div class="role-item">
+                                <div class="icon">⏱️</div>
+                                <span>예상 시간, 재료량 계산</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>슬라이서는 <span class="highlight">번역가</span>야!<br>
+                    3D 모델을 프린터가 이해하는 언어로 바꿔줘.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li>프린터는 <strong>STL을 직접 읽지 못함</strong></li>
+                <li><strong>G-code</strong>로 변환해야 출력 가능</li>
+                <li><strong>슬라이서</strong> = STL → G-code 변환 프로그램</li>
+                <li>층 분할, 경로 계산, 설정 추가 담당</li>
+                <li>슬라이서 없이는 <strong>출력 불가능</strong></li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>층으로 자른다고 했는데...<br><strong>"빵처럼 자른다는 게 정확히 뭐야?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../../section4/topic10/">← 이전: 모델 공유</a>
+            <a href="../topic02/">다음: 슬라이싱 원리 →</a>
+        </nav>
+    </div>
+</body>
+</html>

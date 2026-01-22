@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>분할 출력과 접착 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #778BEB; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #f5f6fd; border-left: 4px solid #778BEB; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #4a5180; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #f5f6fd; padding: 2px 6px; border-radius: 4px; color: #4a5180; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 분할 시각화 */
+        .split-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+            text-align: center;
+        }
+        .split-visual h4 { margin-bottom: 20px; }
+        .split-demo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 16px;
+        }
+        .big-model {
+            width: 100px;
+            height: 80px;
+            background: #778BEB;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        .arrow { font-size: 2rem; color: #fff; }
+        .split-parts {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        .split-part {
+            width: 40px;
+            height: 35px;
+            background: #778BEB;
+            border-radius: 4px;
+        }
+
+        /* 도구/접착제 카드 */
+        .tool-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .tool-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid #eee;
+            text-align: center;
+        }
+        .tool-card .icon { font-size: 2.5rem; margin-bottom: 8px; }
+        .tool-card h5 { margin-bottom: 8px; }
+        .tool-card p { font-size: 0.85rem; color: #666; }
+
+        /* 분할 팁 */
+        .tips-box {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #778BEB;
+        }
+        .tips-box h4 { margin-bottom: 16px; }
+        .tips-box ul {
+            padding-left: 20px;
+        }
+        .tips-box li {
+            margin-bottom: 12px;
+        }
+
+        .summary-box { background: linear-gradient(135deg, #778BEB 0%, #6574d4 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #f5f6fd; border-left: 4px solid #778BEB; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #4a5180; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #778BEB; color: #4a5180; }
+
+        @media (max-width: 600px) {
+            .tool-cards { grid-template-columns: 1fr; }
+            .split-demo { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 7</a><span>/</span><span style="color: #333;">토픽 05</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 7 · 토픽 05</span>
+            <h1>프린터보다 큰 걸 만들고 싶으면?</h1>
+            <p class="subtitle">분할 출력과 접착</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 분할 출력이란?</h2>
+            <div class="chat">
+                <div class="q">베드보다 큰 건 못 만들어?</div>
+                <div class="a">
+                    <div class="split-visual">
+                        <h4>✂️ 분할 출력 (Split Print)</h4>
+                        <div class="split-demo">
+                            <div class="big-model">🦖</div>
+                            <div class="arrow">→</div>
+                            <div class="split-parts">
+                                <div class="split-part"></div>
+                                <div class="split-part"></div>
+                                <div class="split-part"></div>
+                                <div class="split-part"></div>
+                            </div>
+                        </div>
+                        <p>큰 모델을 여러 조각으로 나눠 출력 후 조립!</p>
+                    </div>
+
+                    <p><span class="highlight">프린터 크기의 한계를 넘어</span><br>
+                    원하는 크기로 출력할 수 있어!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 분할 도구</h2>
+            <div class="chat">
+                <div class="q">어떻게 나눠?</div>
+                <div class="a">
+                    <div class="tool-cards">
+                        <div class="tool-card">
+                            <div class="icon">🔪</div>
+                            <h5>Meshmixer</h5>
+                            <p>무료 분할 도구<br>평면/커브 컷 지원</p>
+                        </div>
+                        <div class="tool-card">
+                            <div class="icon">🧩</div>
+                            <h5>Lychee Slicer</h5>
+                            <p>퍼즐 연결부 자동 생성<br>레진 프린터 특화</p>
+                        </div>
+                        <div class="tool-card">
+                            <div class="icon">🗡️</div>
+                            <h5>3D Builder</h5>
+                            <p>Windows 기본 앱<br>간단한 분할 가능</p>
+                        </div>
+                        <div class="tool-card">
+                            <div class="icon">🔧</div>
+                            <h5>Fusion 360</h5>
+                            <p>정밀한 분할<br>결합부 직접 설계</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 접착 방법</h2>
+            <div class="chat">
+                <div class="q">어떻게 붙여?</div>
+                <div class="a">
+                    <ul>
+                        <li><strong>순간접착제 (CA)</strong>: 빠른 경화, 강한 접착</li>
+                        <li><strong>에폭시</strong>: 틈새 메움, 강력한 결합</li>
+                        <li><strong>PLA 웰딩</strong>: 인두기로 녹여 붙임</li>
+                        <li><strong>핀/볼트</strong>: 기계적 결합, 분리 가능</li>
+                    </ul>
+
+                    <div class="insight-box">
+                        <h4>💡 CA + 베이킹소다</h4>
+                        <p>순간접착제에 베이킹소다를 뿌리면<br>
+                        <strong>순간 경화 + 틈새 메움</strong> 효과!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 분할 팁</h2>
+            <div class="chat">
+                <div class="q">잘 나누는 방법?</div>
+                <div class="a">
+                    <div class="tips-box">
+                        <h4>🎯 분할 설계 팁</h4>
+                        <ul>
+                            <li><strong>평평한 면에서 자르기</strong>: 바닥면이 넓어야 출력 안정</li>
+                            <li><strong>결합부 여유</strong>: 0.2~0.3mm 간격 두기 (끼워맞춤)</li>
+                            <li><strong>퍼즐 연결</strong>: 정렬이 쉬운 요철 추가</li>
+                            <li><strong>핀 홀 추가</strong>: 막대 끼워 정렬하기</li>
+                            <li><strong>숨기는 위치</strong>: 이음새가 안 보이는 곳으로</li>
+                        </ul>
+                    </div>
+
+                    <p>Thingiverse에서 <span class="key-point">"split"</span> 검색하면<br>
+                    이미 분할된 대형 모델을 찾을 수 있어!</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 분할 출력 요약</h3>
+            <ul>
+                <li>프린터 크기 <strong>한계 극복</strong></li>
+                <li>분할 도구: Meshmixer, 3D Builder</li>
+                <li>접착: CA, 에폭시, PLA 웰딩</li>
+                <li>결합부에 <strong>0.2~0.3mm 여유</strong></li>
+                <li>퍼즐/핀으로 <strong>정렬 쉽게</strong></li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>출력 속도를 더 빠르게!<br><strong>"Klipper와 인풋 셰이퍼"</strong>를 알아보자!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic04/">← 이전: 멀티컬러</a>
+            <a href="../topic06/">다음: 속도 업그레이드 →</a>
+        </nav>
+    </div>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>모델 공유하기 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #96CEB4; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #e8f5e9; border-left: 4px solid #96CEB4; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #2e7d32; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #e8f5e9; padding: 2px 6px; border-radius: 4px; color: #2e7d32; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 공유 플랫폼 */
+        .platform-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .platform-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid #eee;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .platform-card:hover {
+            border-color: #96CEB4;
+            transform: translateY(-4px);
+        }
+        .platform-card .icon { font-size: 3rem; margin-bottom: 12px; }
+        .platform-card h5 { margin-bottom: 8px; }
+        .platform-card .url { font-size: 0.8rem; color: #96CEB4; margin-bottom: 12px; }
+        .platform-card p { font-size: 0.85rem; color: #666; }
+
+        /* 업로드 단계 */
+        .upload-steps {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .upload-steps h4 { text-align: center; margin-bottom: 24px; }
+        .step-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(255,255,255,0.1);
+            padding: 16px;
+            border-radius: 12px;
+        }
+        .step-item .num {
+            width: 32px;
+            height: 32px;
+            background: #96CEB4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* 좋은 업로드 팁 */
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .tip-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #96CEB4;
+        }
+        .tip-card h5 { margin-bottom: 8px; color: #2e7d32; }
+        .tip-card p { font-size: 0.9rem; color: #666; }
+
+        /* 라이선스 */
+        .license-info {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .license-info h4 { margin-bottom: 16px; }
+        .license-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .license-item {
+            background: #f8f9fa;
+            padding: 12px 16px;
+            border-radius: 8px;
+        }
+        .license-item strong { display: block; margin-bottom: 4px; color: #333; }
+        .license-item span { font-size: 0.85rem; color: #666; }
+
+        /* 섹션 완료 박스 */
+        .section-complete {
+            background: linear-gradient(135deg, #96CEB4 0%, #7ab89e 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            color: white;
+            text-align: center;
+        }
+        .section-complete .emoji { font-size: 4rem; margin-bottom: 16px; }
+        .section-complete h3 { font-size: 1.5rem; margin-bottom: 12px; }
+        .section-complete p { opacity: 0.9; }
+
+        .summary-box { background: linear-gradient(135deg, #96CEB4 0%, #7ab89e 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #e8f5e9; border-left: 4px solid #96CEB4; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #2e7d32; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #96CEB4; color: #96CEB4; }
+
+        @media (max-width: 600px) {
+            .platform-cards, .tips-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 4</a><span>/</span><span style="color: #333;">토픽 10</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 4 · 토픽 10</span>
+            <h1>내가 만든 모델을 공유하고 싶어!</h1>
+            <p class="subtitle">업로드와 커뮤니티 참여</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 어디에 공유해?</h2>
+            <div class="chat">
+                <div class="q">내 모델을 올릴 수 있어?</div>
+                <div class="a">
+                    <p><span class="highlight">무료로 공유</span>할 수 있는 사이트가 많아!</p>
+
+                    <div class="platform-cards">
+                        <div class="platform-card">
+                            <div class="icon">🌐</div>
+                            <h5>Thingiverse</h5>
+                            <div class="url">thingiverse.com</div>
+                            <p>가장 큰 커뮤니티<br>다양한 모델 공유</p>
+                        </div>
+                        <div class="platform-card">
+                            <div class="icon">🖨️</div>
+                            <h5>Printables</h5>
+                            <div class="url">printables.com</div>
+                            <p>Prusa 운영<br>보상 시스템</p>
+                        </div>
+                        <div class="platform-card">
+                            <div class="icon">🎨</div>
+                            <h5>Cults3D</h5>
+                            <div class="url">cults3d.com</div>
+                            <p>무료/유료 판매 가능<br>디자이너 수익</p>
+                        </div>
+                        <div class="platform-card">
+                            <div class="icon">📱</div>
+                            <h5">Thangs</h5>
+                            <div class="url">thangs.com</div>
+                            <p>AI 검색 기능<br>신생 플랫폼</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 업로드 방법</h2>
+            <div class="chat">
+                <div class="q">어떻게 올려?</div>
+                <div class="a">
+                    <div class="upload-steps">
+                        <h4">📤 Thingiverse 업로드 예시</h4>
+                        <div class="step-list">
+                            <div class="step-item">
+                                <div class="num">1</div>
+                                <span>회원가입 & 로그인</span>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">2</div>
+                                <span>"Create" → "New Thing" 클릭</span>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">3</div>
+                                <span>STL 파일 업로드</span>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">4</div>
+                                <span>사진, 썸네일 추가</span>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">5</div>
+                                <span>제목, 설명, 태그 작성</span>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">6</div>
+                                <span>라이선스 선택 → 게시!</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 좋은 업로드 팁</h2>
+            <div class="chat">
+                <div class="q">어떻게 하면 많이 봐?</div>
+                <div class="a">
+                    <div class="tips-grid">
+                        <div class="tip-card">
+                            <h5">📸 좋은 사진</h5>
+                            <p>실제 출력물 사진이 다운로드 수를 크게 높여!</p>
+                        </div>
+                        <div class="tip-card">
+                            <h5">📝 상세한 설명</h5>
+                            <p>출력 설정, 재료, 후가공 방법 등 상세히</p>
+                        </div>
+                        <div class="tip-card">
+                            <h5">🏷️ 정확한 태그</h5>
+                            <p>검색이 잘 되도록 관련 키워드 추가</p>
+                        </div>
+                        <div class="tip-card">
+                            <h5">🔧 출력 팁</h5>
+                            <p>서포트 필요 여부, 권장 인필 등 안내</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 라이선스</h2>
+            <div class="chat">
+                <div class="q">라이선스가 뭐야?</div>
+                <div class="a">
+                    <div class="license-info">
+                        <h4">📜 Creative Commons 라이선스</h4>
+                        <div class="license-items">
+                            <div class="license-item">
+                                <strong>CC BY</strong>
+                                <span>출처만 표시하면 자유 사용</span>
+                            </div>
+                            <div class="license-item">
+                                <strong>CC BY-NC</strong>
+                                <span>비상업적 목적만 허용</span>
+                            </div>
+                            <div class="license-item">
+                                <strong>CC BY-SA</strong>
+                                <span>동일 조건으로 재배포</span>
+                            </div>
+                            <div class="license-item">
+                                <strong>CC0</strong>
+                                <span>완전 퍼블릭 도메인</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4">💡 추천</h4>
+                        <p>입문자는 <strong>CC BY</strong>로 시작!<br>
+                        출처만 표시하면 누구나 자유롭게 사용 가능.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li>공유 사이트: <strong>Thingiverse, Printables, Cults3D</strong></li>
+                <li>좋은 업로드: <strong>사진 + 상세 설명 + 태그</strong></li>
+                <li>라이선스: <strong>CC BY</strong> 권장 (입문자)</li>
+                <li><strong>커뮤니티 참여</strong>로 피드백 받기</li>
+                <li>다른 메이커들과 <strong>교류</strong>하기!</li>
+            </ul>
+        </div>
+
+        <div class="section-complete">
+            <div class="emoji">🎉</div>
+            <h3>섹션 4 완료!</h3>
+            <p>이제 3D 모델을 직접 설계할 수 있어!<br>다음 섹션에서는 "필라멘트 완전 정복"을 배울 거야!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic09/">← 이전: STL 내보내기</a>
+            <a href="../../section5/">다음 섹션: 필라멘트 →</a>
+        </nav>
+    </div>
+</body>
+</html>

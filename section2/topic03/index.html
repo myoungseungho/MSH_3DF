@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SLS/SLM - 가루를 레이저로? - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #4ECDC4; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #e0f7f6; border-left: 4px solid #4ECDC4; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #00897b; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #e0f7f6; padding: 2px 6px; border-radius: 4px; color: #00897b; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* SLS 시각화 */
+        .sls-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+        .sls-visual h4 { color: white; text-align: center; margin-bottom: 20px; }
+        .sls-diagram {
+            position: relative;
+            width: 300px;
+            height: 250px;
+            margin: 0 auto;
+        }
+        .powder-bed {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            height: 120px;
+            background: linear-gradient(180deg, #8b7355 0%, #6b5344 100%);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .powder-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: radial-gradient(circle, #a08060 1px, transparent 1px);
+            background-size: 8px 8px;
+            opacity: 0.5;
+        }
+        .sintered-layer {
+            position: absolute;
+            top: 20px;
+            left: 30%;
+            right: 30%;
+            height: 30px;
+            background: linear-gradient(180deg, #ddd, #bbb);
+            border-radius: 4px;
+        }
+        .laser-beam {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            width: 4px;
+            height: 50px;
+            background: linear-gradient(180deg, #ff0000, #ff6b6b);
+            transform: translateX(-50%);
+            box-shadow: 0 0 15px #ff0000;
+            animation: laserMove 2s ease-in-out infinite;
+        }
+        @keyframes laserMove {
+            0%, 100% { left: 35%; }
+            50% { left: 65%; }
+        }
+        .laser-source {
+            position: absolute;
+            top: -60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 30px;
+            background: #444;
+            border-radius: 8px 8px 0 0;
+        }
+        .sls-labels {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            color: white;
+            font-size: 0.8rem;
+        }
+
+        /* 방식 비교 카드 */
+        .method-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .method-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border-top: 4px solid;
+        }
+        .method-card.sls { border-color: #ff9800; }
+        .method-card.slm { border-color: #2196f3; }
+        .method-card h4 { margin-bottom: 12px; }
+        .method-card .material { display: inline-block; background: #f0f4ff; padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; margin-bottom: 12px; }
+        .method-card ul { list-style: none; padding: 0; }
+        .method-card li { padding: 6px 0; color: #666; font-size: 0.9rem; }
+
+        /* 특징 아이콘 */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .feature {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #eee;
+        }
+        .feature .icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .feature h5 { color: #333; margin-bottom: 8px; }
+        .feature p { font-size: 0.85rem; color: #666; }
+
+        /* 가격 경고 */
+        .price-alert {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        .price-alert h4 { font-size: 1.3rem; margin-bottom: 12px; }
+        .price-alert .price { font-size: 2rem; font-weight: 700; margin-bottom: 8px; }
+        .price-alert p { opacity: 0.9; }
+
+        /* 용도 */
+        .use-cases {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .use-case {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 2px solid #eee;
+        }
+        .use-case .icon { font-size: 2rem; }
+        .use-case .text h5 { color: #333; margin-bottom: 4px; }
+        .use-case .text p { font-size: 0.85rem; color: #666; }
+
+        .summary-box { background: linear-gradient(135deg, #4ECDC4 0%, #44a08d 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #e0f7f6; border-left: 4px solid #4ECDC4; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #00897b; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #4ECDC4; color: #4ECDC4; }
+
+        @media (max-width: 600px) {
+            .method-cards, .features, .use-cases { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 2</a><span>/</span><span style="color: #333;">토픽 03</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 2 · 토픽 03</span>
+            <h1>SLS/SLM? 가루를 레이저로 녹인다고?</h1>
+            <p class="subtitle">산업용 3D 프린팅의 세계 - 분말 소결 방식</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 분말 방식이 뭐야?</h2>
+            <div class="chat">
+                <div class="q">가루로 3D 프린팅을 한다고?</div>
+                <div class="a">
+                    <p>맞아! <span class="highlight">분말(파우더)</span>을 레이저로 녹여 붙이는 방식이야.</p>
+                    <p>FDM은 실을 녹이고, 레진은 액체를 굳히지만,<br>SLS/SLM은 <span class="key-point">가루를 레이저로 소결(융합)</span>해!</p>
+
+                    <div class="sls-visual">
+                        <h4>🔥 분말 소결 원리</h4>
+                        <div class="sls-diagram">
+                            <div class="laser-source"></div>
+                            <div class="laser-beam"></div>
+                            <div class="powder-bed">
+                                <div class="powder-particles"></div>
+                                <div class="sintered-layer"></div>
+                            </div>
+                        </div>
+                        <div class="sls-labels">
+                            <span>레이저 소스</span>
+                            <span>분말 베드</span>
+                            <span>소결된 부분</span>
+                        </div>
+                    </div>
+
+                    <ol>
+                        <li>분말을 얇게 깔고</li>
+                        <li>레이저로 원하는 모양을 그으면 가루가 녹아 붙고</li>
+                        <li>다시 분말을 덮고 반복!</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: SLS vs SLM 차이</h2>
+            <div class="chat">
+                <div class="q">SLS랑 SLM은 뭐가 달라?</div>
+                <div class="a">
+                    <div class="method-cards">
+                        <div class="method-card sls">
+                            <h4>🔶 SLS (Selective Laser Sintering)</h4>
+                            <div class="material">나일론, 폴리머 분말</div>
+                            <ul>
+                                <li>플라스틱 가루 사용</li>
+                                <li>상대적으로 낮은 온도</li>
+                                <li>기능성 시제품에 적합</li>
+                                <li>표면이 약간 거침</li>
+                            </ul>
+                        </div>
+                        <div class="method-card slm">
+                            <h4>🔷 SLM (Selective Laser Melting)</h4>
+                            <div class="material">금속 분말 (티타늄, 알루미늄 등)</div>
+                            <ul>
+                                <li>금속 가루 사용</li>
+                                <li>완전 용융 (녹임)</li>
+                                <li>실제 금속 부품 제작</li>
+                                <li>항공/의료 산업 사용</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <p>간단히: <strong>SLS = 플라스틱</strong>, <strong>SLM = 금속</strong>이라고 기억하면 돼!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 분말 방식의 특징</h2>
+            <div class="chat">
+                <div class="q">왜 이런 복잡한 방식을 써?</div>
+                <div class="a">
+                    <p>분말 방식만의 <span class="highlight">독보적인 장점</span>이 있어!</p>
+
+                    <div class="features">
+                        <div class="feature">
+                            <div class="icon">🚫</div>
+                            <h5>서포트 불필요</h5>
+                            <p>남은 분말이 자연 지지대 역할!</p>
+                        </div>
+                        <div class="feature">
+                            <div class="icon">💪</div>
+                            <h5>강한 내구성</h5>
+                            <p>실제 부품으로 사용 가능한 강도</p>
+                        </div>
+                        <div class="feature">
+                            <div class="icon">🔧</div>
+                            <h5>복잡한 형상</h5>
+                            <p>내부가 빈 구조도 한 번에 제작</p>
+                        </div>
+                    </div>
+
+                    <div class="price-alert">
+                        <h4>💰 하지만... 가격이...</h4>
+                        <div class="price">수천만원 ~ 수억원</div>
+                        <p>산업용이라 개인은 거의 못 사요! 😅</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 어디에 쓰여?</h2>
+            <div class="chat">
+                <div class="q">그럼 이걸 누가 쓰는 거야?</div>
+                <div class="a">
+                    <div class="use-cases">
+                        <div class="use-case">
+                            <div class="icon">✈️</div>
+                            <div class="text">
+                                <h5>항공우주</h5>
+                                <p>가벼운 금속 부품 제작</p>
+                            </div>
+                        </div>
+                        <div class="use-case">
+                            <div class="icon">🏥</div>
+                            <div class="text">
+                                <h5>의료</h5>
+                                <p>임플란트, 보조기구</p>
+                            </div>
+                        </div>
+                        <div class="use-case">
+                            <div class="icon">🚗</div>
+                            <div class="text">
+                                <h5>자동차</h5>
+                                <p>시제품 및 소량 부품</p>
+                            </div>
+                        </div>
+                        <div class="use-case">
+                            <div class="icon">⚙️</div>
+                            <div class="text">
+                                <h5>기계공학</h5>
+                                <p>복잡한 기능성 부품</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 개인이 쓰고 싶다면?</h4>
+                        <p>3D 프린팅 외주 서비스를 이용하면 돼! SLS/SLM 출력 서비스를 제공하는 업체에 파일만 보내면 출력해서 보내줘.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>SLS/SLM</strong> = 분말을 레이저로 녹여 붙이는 방식</li>
+                <li><strong>SLS</strong>: 플라스틱(나일론) / <strong>SLM</strong>: 금속</li>
+                <li>장점: 서포트 불필요, 높은 강도, 복잡한 형상 가능</li>
+                <li>단점: <strong>매우 비쌈</strong> (산업용)</li>
+                <li>개인 사용: 외주 서비스 이용 추천</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>프린터 종류는 알겠어. 근데...<br><strong>"가정용이랑 산업용은 뭐가 다른 거야?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic02/">← 이전: SLA/DLP란?</a>
+            <a href="../topic04/">다음: 가정용 vs 산업용 →</a>
+        </nav>
+    </div>
+</body>
+</html>

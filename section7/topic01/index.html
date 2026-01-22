@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>설정 최적화 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #778BEB; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #f5f6fd; border-left: 4px solid #778BEB; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #4a5180; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #f5f6fd; padding: 2px 6px; border-radius: 4px; color: #4a5180; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 비교 시각화 */
+        .compare-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .compare-visual h4 { text-align: center; margin-bottom: 20px; }
+        .compare-boxes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .compare-box {
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            text-align: center;
+        }
+        .compare-box .icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .compare-box h5 { margin-bottom: 8px; color: #778BEB; }
+        .compare-box p { font-size: 0.85rem; opacity: 0.9; }
+
+        /* 최적화 카드 */
+        .optimize-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .optimize-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid #eee;
+        }
+        .optimize-card h5 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .optimize-card p { font-size: 0.9rem; color: #666; }
+        .optimize-card .effect {
+            margin-top: 12px;
+            padding: 8px 12px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #2e7d32;
+        }
+
+        /* 테스트 순서 */
+        .test-flow {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #778BEB;
+        }
+        .test-flow h4 { margin-bottom: 16px; }
+        .flow-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .flow-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .flow-item .num {
+            width: 28px;
+            height: 28px;
+            background: #778BEB;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .summary-box { background: linear-gradient(135deg, #778BEB 0%, #6574d4 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #f5f6fd; border-left: 4px solid #778BEB; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #4a5180; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #778BEB; color: #4a5180; }
+
+        @media (max-width: 600px) {
+            .compare-boxes, .optimize-cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 7</a><span>/</span><span style="color: #333;">토픽 01</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 7 · 토픽 01</span>
+            <h1>같은 프린터인데 왜 어떤 사람은 더 잘 뽑아?</h1>
+            <p class="subtitle">설정 최적화의 차이</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 프린터 vs 설정</h2>
+            <div class="chat">
+                <div class="q">왜 같은 프린터인데 결과가 달라?</div>
+                <div class="a">
+                    <div class="compare-visual">
+                        <h4>🖨️ 같은 프린터, 다른 결과</h4>
+                        <div class="compare-boxes">
+                            <div class="compare-box">
+                                <div class="icon">😕</div>
+                                <h5>기본 설정</h5>
+                                <p>스트링, 거친 표면<br>긴 출력 시간</p>
+                            </div>
+                            <div class="compare-box">
+                                <div class="icon">🏆</div>
+                                <h5>최적화 설정</h5>
+                                <p>매끈한 표면<br>빠른 출력</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p><span class="highlight">프린터는 도구일 뿐!</span><br>
+                    장인의 비밀은 <strong>설정 최적화</strong>에 있어.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 핵심 최적화 포인트</h2>
+            <div class="chat">
+                <div class="q">뭘 조절하면 돼?</div>
+                <div class="a">
+                    <div class="optimize-cards">
+                        <div class="optimize-card">
+                            <h5>🌡️ 온도 미세조정</h5>
+                            <p>필라멘트 롤마다 최적 온도가 달라</p>
+                            <div class="effect">✅ 스트링 감소, 접착력 향상</div>
+                        </div>
+                        <div class="optimize-card">
+                            <h5>⏪ 리트랙션 튜닝</h5>
+                            <p>거리/속도를 0.5mm 단위로 조절</p>
+                            <div class="effect">✅ 스트링 완전 제거</div>
+                        </div>
+                        <div class="optimize-card">
+                            <h5">🚀 속도 프로파일</h5>
+                            <p>내/외벽, 인필 별로 다른 속도</p>
+                            <div class="effect">✅ 품질 유지하며 시간 단축</div>
+                        </div>
+                        <div class="optimize-card">
+                            <h5">📊 압출량 보정</h5>
+                            <p>Flow Rate를 95~105% 조절</p>
+                            <div class="effect">✅ 치수 정확도 향상</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 테스트 방법</h2>
+            <div class="chat">
+                <div class="q">어떻게 최적값을 찾아?</div>
+                <div class="a">
+                    <div class="test-flow">
+                        <h4>🔬 최적화 테스트 순서</h4>
+                        <div class="flow-items">
+                            <div class="flow-item">
+                                <div class="num">1</div>
+                                <span><strong>온도 타워</strong> - 최적 노즐 온도 찾기</span>
+                            </div>
+                            <div class="flow-item">
+                                <div class="num">2</div>
+                                <span><strong>리트랙션 타워</strong> - 스트링 제거</span>
+                            </div>
+                            <div class="flow-item">
+                                <div class="num">3</div>
+                                <span><strong>Flow 캘리브레이션</strong> - 압출량 보정</span>
+                            </div>
+                            <div class="flow-item">
+                                <div class="num">4</div>
+                                <span><strong>Benchy 검증</strong> - 종합 테스트</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 한 번에 하나씩!</h4>
+                        <p>여러 설정을 동시에 바꾸면 뭐가 효과 있는지 몰라!<br>
+                        <strong>하나 바꾸고 → 테스트 → 기록</strong> 반복!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 프로파일 저장</h2>
+            <div class="chat">
+                <div class="q">매번 설정해야 해?</div>
+                <div class="a">
+                    <p><span class="key-point">프로파일로 저장</span>해두면 돼!</p>
+
+                    <ul>
+                        <li><strong>재료별</strong>: PLA, PETG, ABS 각각</li>
+                        <li><strong>용도별</strong>: 고품질, 초안, 속도</li>
+                        <li><strong>모델별</strong>: 미니어처, 기능성 등</li>
+                    </ul>
+
+                    <p>한 번 최적화해두면 <span class="highlight">두고두고 사용</span> 가능!</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>설정이 결과를 결정</strong>한다</li>
+                <li>핵심: 온도, 리트랙션, 속도, Flow</li>
+                <li><strong>테스트 타워</strong>로 최적값 찾기</li>
+                <li><strong>한 번에 하나씩</strong> 변경 & 기록</li>
+                <li><strong>프로파일 저장</strong>으로 재활용</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>PLA만 쓰기 아쉬워!<br><strong>"다른 재료들의 특징"</strong>을 알아보자!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../../section6/topic10/">← 이전: 후처리</a>
+            <a href="../topic02/">다음: 다양한 재료 →</a>
+        </nav>
+    </div>
+</body>
+</html>

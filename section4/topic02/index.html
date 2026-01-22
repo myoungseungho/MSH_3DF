@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기본 도형 조합 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #96CEB4; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #e8f5e9; border-left: 4px solid #96CEB4; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #2e7d32; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #e8f5e9; padding: 2px 6px; border-radius: 4px; color: #2e7d32; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 도형 조합 시각화 */
+        .shapes-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .shapes-visual h4 { text-align: center; margin-bottom: 20px; }
+        .shape-equation {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .shape-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .shape-3d {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+        .shape-label { font-size: 0.85rem; opacity: 0.8; }
+        .operator { font-size: 2rem; color: #96CEB4; }
+        .result-shape {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        /* 기본 도형 카드 */
+        .shape-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .shape-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            border: 2px solid #eee;
+            transition: all 0.3s;
+        }
+        .shape-card:hover {
+            border-color: #96CEB4;
+            transform: translateY(-4px);
+        }
+        .shape-card .icon { font-size: 3rem; margin-bottom: 12px; }
+        .shape-card h5 { margin-bottom: 8px; }
+        .shape-card p { font-size: 0.85rem; color: #666; }
+
+        /* 불리언 연산 */
+        .boolean-visual {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .boolean-visual h4 { margin-bottom: 20px; }
+        .boolean-ops {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .bool-op {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        .bool-op .demo {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .bool-shape {
+            width: 50px;
+            height: 50px;
+            border-radius: 4px;
+        }
+        .bool-shape.box { background: #667eea; }
+        .bool-shape.cyl { background: #FF6B6B; border-radius: 50%; width: 30px; }
+        .bool-shape.grouped {
+            background: linear-gradient(135deg, #667eea 60%, #FF6B6B 60%);
+            border-radius: 4px;
+        }
+        .bool-shape.subtracted {
+            background: #667eea;
+            position: relative;
+        }
+        .bool-shape.subtracted::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #f8f9fa;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .bool-op h5 { color: #333; margin-bottom: 4px; }
+        .bool-op p { font-size: 0.85rem; color: #666; }
+
+        /* 예시 */
+        .examples-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .example-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #eee;
+        }
+        .example-item h5 { margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .example-item .formula { font-size: 0.9rem; color: #666; margin-bottom: 8px; }
+        .example-item .result { font-size: 0.85rem; color: #96CEB4; font-weight: 500; }
+
+        .summary-box { background: linear-gradient(135deg, #96CEB4 0%, #7ab89e 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #e8f5e9; border-left: 4px solid #96CEB4; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #2e7d32; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #96CEB4; color: #96CEB4; }
+
+        @media (max-width: 600px) {
+            .shape-cards { grid-template-columns: 1fr; }
+            .boolean-ops, .examples-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 4</a><span>/</span><span style="color: #333;">토픽 02</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 4 · 토픽 02</span>
+            <h1>네모 + 원기둥 + 구 = 거의 모든 것?</h1>
+            <p class="subtitle">기본 도형 조합의 무한한 가능성</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 기본 도형 3가지</h2>
+            <div class="chat">
+                <div class="q">도형 몇 개로 뭘 만들 수 있어?</div>
+                <div class="a">
+                    <p><span class="highlight">기본 3가지</span>만 알면 웬만한 건 다 만들어!</p>
+
+                    <div class="shape-cards">
+                        <div class="shape-card">
+                            <div class="icon">🟦</div>
+                            <h5>Box (상자)</h5>
+                            <p>직육면체, 판, 기둥 등</p>
+                        </div>
+                        <div class="shape-card">
+                            <div class="icon">🔴</div>
+                            <h5>Cylinder (원기둥)</h5>
+                            <p>기둥, 구멍, 바퀴 등</p>
+                        </div>
+                        <div class="shape-card">
+                            <div class="icon">⚪</div>
+                            <h5>Sphere (구)</h5>
+                            <p>공, 둥근 모서리 등</p>
+                        </div>
+                    </div>
+
+                    <p>이 3가지를 <span class="key-point">합치고, 빼고, 조합</span>하면 복잡한 형태도 가능해!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 불리언 연산</h2>
+            <div class="chat">
+                <div class="q">합치고 빼는 게 뭐야?</div>
+                <div class="a">
+                    <p><span class="highlight">불리언 연산</span>이라고 해. 도형을 결합하는 방법이야!</p>
+
+                    <div class="boolean-visual">
+                        <h4>🔧 불리언 연산 종류</h4>
+                        <div class="boolean-ops">
+                            <div class="bool-op">
+                                <div class="demo">
+                                    <div class="bool-shape box"></div>
+                                    <span>+</span>
+                                    <div class="bool-shape cyl"></div>
+                                    <span>=</span>
+                                    <div class="bool-shape grouped"></div>
+                                </div>
+                                <h5>합치기 (Group/Union)</h5>
+                                <p>두 도형을 하나로 결합</p>
+                            </div>
+                            <div class="bool-op">
+                                <div class="demo">
+                                    <div class="bool-shape box"></div>
+                                    <span>-</span>
+                                    <div class="bool-shape cyl"></div>
+                                    <span>=</span>
+                                    <div class="bool-shape subtracted"></div>
+                                </div>
+                                <h5>빼기 (Hole/Subtract)</h5>
+                                <p>한 도형에서 다른 도형 제거</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 Tinkercad에서</h4>
+                        <p><strong>합치기</strong>: 도형 선택 → <strong>Group</strong> 버튼<br>
+                        <strong>빼기</strong>: 빼는 도형을 <strong>Hole</strong>로 설정 → Group</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 조합 예시</h2>
+            <div class="chat">
+                <div class="q">구체적으로 어떻게 만들어?</div>
+                <div class="a">
+                    <div class="shapes-visual">
+                        <h4>🛠️ 도형 조합 = 무한 가능성</h4>
+                        <div class="shape-equation">
+                            <div class="shape-box">
+                                <div class="shape-3d">🟦</div>
+                                <span class="shape-label">상자</span>
+                            </div>
+                            <span class="operator">+</span>
+                            <div class="shape-box">
+                                <div class="shape-3d">🔴</div>
+                                <span class="shape-label">원기둥</span>
+                            </div>
+                            <span class="operator">-</span>
+                            <div class="shape-box">
+                                <div class="shape-3d">⚪</div>
+                                <span class="shape-label">구멍</span>
+                            </div>
+                            <span class="operator">=</span>
+                            <div class="shape-box">
+                                <div class="result-shape">🔧</div>
+                                <span class="shape-label">완성!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="examples-grid">
+                        <div class="example-item">
+                            <h5>🔩 볼트 구멍 케이스</h5>
+                            <div class="formula">Box - Cylinder(구멍)</div>
+                            <div class="result">→ 나사 구멍 있는 케이스</div>
+                        </div>
+                        <div class="example-item">
+                            <h5>🎮 조이스틱</h5>
+                            <div class="formula">Cylinder + Sphere</div>
+                            <div class="result">→ 둥근 머리 막대</div>
+                        </div>
+                        <div class="example-item">
+                            <h5>🔌 케이블 홀더</h5>
+                            <div class="formula">Box - 여러 Cylinder</div>
+                            <div class="result">→ 여러 구멍 정리대</div>
+                        </div>
+                        <div class="example-item">
+                            <h5>🏠 창문 있는 집</h5>
+                            <div class="formula">Box - Box(창문)</div>
+                            <div class="result">→ 구멍 뚫린 벽</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li>기본 도형: <strong>Box, Cylinder, Sphere</strong></li>
+                <li><strong>합치기</strong>: 도형을 하나로 결합 (Group)</li>
+                <li><strong>빼기</strong>: 도형으로 구멍 만들기 (Hole)</li>
+                <li>이 조합으로 <strong>거의 모든 형태</strong> 가능!</li>
+                <li>복잡해 보여도 <strong>분해하면 기본 도형</strong></li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>도형 조합은 알겠는데...<br><strong>"구멍 지름 5mm로 정확하게 어떻게 해?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic01/">← 이전: Tinkercad 입문</a>
+            <a href="../topic03/">다음: 정확한 치수 →</a>
+        </nav>
+    </div>
+</body>
+</html>

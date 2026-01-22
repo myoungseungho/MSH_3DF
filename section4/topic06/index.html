@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>실측 설계 실습 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #96CEB4; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #e8f5e9; border-left: 4px solid #96CEB4; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #2e7d32; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #e8f5e9; padding: 2px 6px; border-radius: 4px; color: #2e7d32; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 프로세스 플로우 */
+        .process-flow {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .process-flow h4 { text-align: center; margin-bottom: 24px; }
+        .flow-steps {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .flow-step {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            min-width: 80px;
+        }
+        .flow-step .icon { font-size: 2rem; margin-bottom: 8px; }
+        .flow-step span { font-size: 0.8rem; }
+        .flow-arrow { color: #96CEB4; font-size: 1.5rem; }
+
+        /* 측정 도구 */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .tool-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #eee;
+        }
+        .tool-card .icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .tool-card h5 { margin-bottom: 8px; }
+        .tool-card p { font-size: 0.85rem; color: #666; }
+
+        /* 실습 예제 */
+        .practice-box {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #96CEB4;
+        }
+        .practice-box h4 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            color: #2e7d32;
+        }
+        .practice-scenario {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .practice-scenario .situation { font-weight: 600; margin-bottom: 8px; }
+        .measurements {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        .measurement {
+            background: #e8f5e9;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .measurement strong { color: #2e7d32; }
+
+        /* 설계 단계 */
+        .design-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .design-step {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            align-items: flex-start;
+        }
+        .design-step .num {
+            width: 28px;
+            height: 28px;
+            background: #96CEB4;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .design-step .content { flex: 1; }
+        .design-step .content strong { display: block; margin-bottom: 4px; }
+        .design-step .content span { font-size: 0.85rem; color: #666; }
+
+        /* 체크리스트 */
+        .checklist {
+            background: linear-gradient(135deg, #96CEB4 0%, #7ab89e 100%);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            color: white;
+        }
+        .checklist h4 { margin-bottom: 16px; }
+        .checklist ul { list-style: none; }
+        .checklist li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+        }
+        .checklist li::before {
+            content: '☐';
+            position: absolute;
+            left: 0;
+        }
+
+        .summary-box { background: linear-gradient(135deg, #96CEB4 0%, #7ab89e 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #e8f5e9; border-left: 4px solid #96CEB4; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #2e7d32; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #96CEB4; color: #96CEB4; }
+
+        @media (max-width: 600px) {
+            .tools-grid { grid-template-columns: 1fr; }
+            .flow-steps { flex-direction: column; }
+            .flow-arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 4</a><span>/</span><span style="color: #333;">토픽 06</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 4 · 토픽 06</span>
+            <h1>내 책상 폭이 73cm인데, 딱 맞는 선반을 설계하고 싶어</h1>
+            <p class="subtitle">실측 → 설계 → 출력 완전 실습</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 실측 설계 프로세스</h2>
+            <div class="chat">
+                <div class="q">내 물건에 딱 맞게 어떻게 만들어?</div>
+                <div class="a">
+                    <p><span class="highlight">실측 → 설계 → 출력</span> 3단계로!</p>
+
+                    <div class="process-flow">
+                        <h4>🔧 맞춤 설계 프로세스</h4>
+                        <div class="flow-steps">
+                            <div class="flow-step">
+                                <div class="icon">📏</div>
+                                <span>실측</span>
+                            </div>
+                            <span class="flow-arrow">→</span>
+                            <div class="flow-step">
+                                <div class="icon">📝</div>
+                                <span>스케치</span>
+                            </div>
+                            <span class="flow-arrow">→</span>
+                            <div class="flow-step">
+                                <div class="icon">💻</div>
+                                <span>CAD</span>
+                            </div>
+                            <span class="flow-arrow">→</span>
+                            <div class="flow-step">
+                                <div class="icon">🔪</div>
+                                <span>슬라이싱</span>
+                            </div>
+                            <span class="flow-arrow">→</span>
+                            <div class="flow-step">
+                                <div class="icon">🖨️</div>
+                                <span>출력</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>가장 중요한 건 <span class="key-point">정확한 실측</span>이야! 여기서 틀리면 다 틀려.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 측정 도구</h2>
+            <div class="chat">
+                <div class="q">뭘로 재?</div>
+                <div class="a">
+                    <div class="tools-grid">
+                        <div class="tool-card">
+                            <div class="icon">📏</div>
+                            <h5>줄자</h5>
+                            <p>큰 치수 측정<br>100mm 이상</p>
+                        </div>
+                        <div class="tool-card">
+                            <div class="icon">📐</div>
+                            <h5>버니어 캘리퍼스</h5>
+                            <p>정밀 측정<br>0.1mm 단위</p>
+                        </div>
+                        <div class="tool-card">
+                            <div class="icon">📱</div>
+                            <h5>측정 앱</h5>
+                            <p>사진으로 측정<br>대략적 참고용</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 추천</h4>
+                        <p><strong>디지털 캘리퍼스</strong> (1~2만원)를 하나 사면 정밀 측정에 매우 유용해!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 실습 예제</h2>
+            <div class="chat">
+                <div class="q">실제로 해볼까?</div>
+                <div class="a">
+                    <div class="practice-box">
+                        <h4>🛠️ 실습: 모니터 받침대 만들기</h4>
+
+                        <div class="practice-scenario">
+                            <div class="situation">📋 상황: 모니터 아래 공간 활용 선반</div>
+                            <p>모니터 받침대 밑 공간에 키보드를 넣고 싶어!</p>
+                            <div class="measurements">
+                                <div class="measurement">모니터 스탠드 폭: <strong>250mm</strong></div>
+                                <div class="measurement">스탠드 깊이: <strong>180mm</strong></div>
+                                <div class="measurement">필요 높이: <strong>60mm</strong></div>
+                                <div class="measurement">키보드 두께: <strong>35mm</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="design-steps">
+                            <div class="design-step">
+                                <div class="num">1</div>
+                                <div class="content">
+                                    <strong>상판 설계</strong>
+                                    <span>250 × 180 × 5mm 판 스케치 후 돌출</span>
+                                </div>
+                            </div>
+                            <div class="design-step">
+                                <div class="num">2</div>
+                                <div class="content">
+                                    <strong>다리 설계</strong>
+                                    <span>각 모서리에 20 × 20 × 55mm 기둥 추가</span>
+                                </div>
+                            </div>
+                            <div class="design-step">
+                                <div class="num">3</div>
+                                <div class="content">
+                                    <strong>보강 설계</strong>
+                                    <span>다리 사이에 연결대 추가 (선택)</span>
+                                </div>
+                            </div>
+                            <div class="design-step">
+                                <div class="num">4</div>
+                                <div class="content">
+                                    <strong>STL 내보내기</strong>
+                                    <span>슬라이싱 후 출력!</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 체크리스트</h2>
+            <div class="chat">
+                <div class="q">놓치면 안 되는 거 있어?</div>
+                <div class="a">
+                    <div class="checklist">
+                        <h4>✅ 실측 설계 체크리스트</h4>
+                        <ul>
+                            <li>측정은 <strong>최소 2번</strong> 확인했나?</li>
+                            <li><strong>끼우는 부분</strong>에 여유(+0.2~0.3mm) 줬나?</li>
+                            <li><strong>출력 방향</strong> 고려했나?</li>
+                            <li>프린터 <strong>출력 범위</strong> 안에 들어가나?</li>
+                            <li><strong>벽 두께</strong>가 충분한가? (최소 1.2mm)</li>
+                            <li>필요한 <strong>강도</strong>를 고려했나?</li>
+                        </ul>
+                    </div>
+
+                    <p><span class="key-point">측정 → 기록 → 확인</span>을 습관화하면 실패가 줄어!</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li>프로세스: <strong>실측 → 설계 → 출력</strong></li>
+                <li>정확한 측정이 <strong>성공의 핵심</strong></li>
+                <li><strong>캘리퍼스</strong>로 정밀 측정</li>
+                <li>끼우는 부분은 <strong>여유 공차</strong> 필수</li>
+                <li><strong>체크리스트</strong>로 실수 방지</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>설계했는데 출력이 안 돼?<br><strong>"벽 두께가 너무 얇으면 왜 안 돼?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic05/">← 이전: CAD 기본 워크플로우</a>
+            <a href="../topic07/">다음: 설계 제약 →</a>
+        </nav>
+    </div>
+</body>
+</html>

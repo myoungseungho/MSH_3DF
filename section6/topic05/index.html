@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Benchy 테스트 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #DDA0DD; color: #333; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fdf4fd; border-left: 4px solid #DDA0DD; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #8b5a8b; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #fdf4fd; padding: 2px 6px; border-radius: 4px; color: #8b5a8b; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* Benchy 시각화 */
+        .benchy-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+            text-align: center;
+        }
+        .benchy-visual h4 { margin-bottom: 20px; }
+        .benchy-boat {
+            font-size: 6rem;
+            margin-bottom: 16px;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .benchy-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 16px;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-item .value { font-size: 1.2rem; font-weight: 700; color: #DDA0DD; }
+        .stat-item .label { font-size: 0.8rem; opacity: 0.8; }
+
+        /* 테스트 항목 */
+        .test-items {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .test-item {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid #eee;
+        }
+        .test-item h5 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .test-item p { font-size: 0.85rem; color: #666; }
+        .test-item .check-point {
+            font-size: 0.8rem;
+            color: #DDA0DD;
+            margin-top: 8px;
+        }
+
+        /* 판정 기준 */
+        .judgment-box {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #DDA0DD;
+        }
+        .judgment-box h4 { margin-bottom: 16px; }
+        .judgment-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        .judgment-item {
+            text-align: center;
+            padding: 16px;
+            border-radius: 12px;
+        }
+        .judgment-item.good { background: #e8f5e9; }
+        .judgment-item.ok { background: #fff3e0; }
+        .judgment-item.bad { background: #ffebee; }
+        .judgment-item .icon { font-size: 2rem; margin-bottom: 8px; }
+        .judgment-item h6 { margin-bottom: 4px; }
+        .judgment-item p { font-size: 0.8rem; color: #666; }
+
+        .summary-box { background: linear-gradient(135deg, #DDA0DD 0%, #ba8fba 100%); color: #333; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #fdf4fd; border-left: 4px solid #DDA0DD; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #8b5a8b; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #DDA0DD; color: #8b5a8b; }
+
+        @media (max-width: 600px) {
+            .test-items, .judgment-grid { grid-template-columns: 1fr; }
+            .benchy-stats { flex-direction: column; gap: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 6</a><span>/</span><span style="color: #333;">토픽 05</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 6 · 토픽 05</span>
+            <h1>"Benchy"가 뭔데 다들 이걸 먼저 뽑아?</h1>
+            <p class="subtitle">테스트 출력의 표준</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: Benchy란?</h2>
+            <div class="chat">
+                <div class="q">Benchy가 뭐야?</div>
+                <div class="a">
+                    <div class="benchy-visual">
+                        <h4>🚢 3DBenchy</h4>
+                        <div class="benchy-boat">⛵</div>
+                        <p>3D 프린팅 세계의 "표준 테스트 모델"</p>
+                        <div class="benchy-stats">
+                            <div class="stat-item">
+                                <div class="value">60mm</div>
+                                <div class="label">길이</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="value">31mm</div>
+                                <div class="label">폭</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="value">48mm</div>
+                                <div class="label">높이</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p><span class="highlight">#3DBenchy</span>로 검색하면 전 세계 사람들의 결과를 볼 수 있어!<br>
+                    프린터 성능을 객관적으로 비교할 수 있는 기준이야.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 왜 Benchy야?</h2>
+            <div class="chat">
+                <div class="q">다른 모델은 안 돼?</div>
+                <div class="a">
+                    <p>Benchy는 <span class="key-point">다양한 테스트 요소</span>가 담겨 있어!</p>
+
+                    <div class="test-items">
+                        <div class="test-item">
+                            <h5>🏠 오버행</h5>
+                            <p>선체 앞부분의 경사면</p>
+                            <div class="check-point">→ 서포트 없이 출력 가능한지</div>
+                        </div>
+                        <div class="test-item">
+                            <h5>🔵 브릿징</h5>
+                            <p>창문 위 지붕 부분</p>
+                            <div class="check-point">→ 공중 다리가 처지지 않는지</div>
+                        </div>
+                        <div class="test-item">
+                            <h5>⭕ 원형</h5>
+                            <p>굴뚝, 창문</p>
+                            <div class="check-point">→ 원이 둥글게 나오는지</div>
+                        </div>
+                        <div class="test-item">
+                            <h5>📏 치수 정확도</h5>
+                            <p>전체 크기</p>
+                            <div class="check-point">→ 설계 치수와 일치하는지</div>
+                        </div>
+                        <div class="test-item">
+                            <h5">🔤 작은 디테일</h5>
+                            <p>뒷면 글씨, 난간</p>
+                            <div class="check-point">→ 세밀한 부분이 나오는지</div>
+                        </div>
+                        <div class="test-item">
+                            <h5">✨ 표면 품질</h5>
+                            <p>선체 측면</p>
+                            <div class="check-point">→ 층이 균일한지</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 판정 기준</h2>
+            <div class="chat">
+                <div class="q">잘 나온 건지 어떻게 알아?</div>
+                <div class="a">
+                    <div class="judgment-box">
+                        <h4>📊 Benchy 판정</h4>
+                        <div class="judgment-grid">
+                            <div class="judgment-item good">
+                                <div class="icon">🏆</div>
+                                <h6>훌륭!</h6>
+                                <p>글씨 선명<br>원형 깔끔<br>층 균일</p>
+                            </div>
+                            <div class="judgment-item ok">
+                                <div class="icon">👍</div>
+                                <h6>양호</h6>
+                                <p>약간의 스트링<br>작은 처짐<br>보정 필요</p>
+                            </div>
+                            <div class="judgment-item bad">
+                                <div class="icon">🔧</div>
+                                <h6>조정 필요</h6>
+                                <p>층 분리<br>심한 처짐<br>레벨링 재확인</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 첫 Benchy 팁</h4>
+                        <p>첫 출력이 완벽하지 않아도 괜찮아!<br>
+                        <strong>설정 조정 → 재출력</strong>을 반복하며 배우는 거야.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 출력 설정</h2>
+            <div class="chat">
+                <div class="q">어떤 설정으로 뽑아?</div>
+                <div class="a">
+                    <p>처음에는 <span class="highlight">기본 설정</span>으로 출력해봐!</p>
+
+                    <ul>
+                        <li><strong>레이어 높이</strong>: 0.2mm (표준)</li>
+                        <li><strong>인필</strong>: 15~20%</li>
+                        <li><strong>서포트</strong>: 없음 (필요 없음!)</li>
+                        <li><strong>속도</strong>: 기본값</li>
+                        <li><strong>예상 시간</strong>: 약 1~2시간</li>
+                    </ul>
+
+                    <p><span class="key-point">서포트 없이</span> 출력하는 게 포인트!<br>
+                    프린터의 "순수 실력"을 테스트하는 거야.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>Benchy</strong>: 3D 프린팅 표준 테스트 모델</li>
+                <li>오버행, 브릿징, 원형, 치수 등 <strong>종합 테스트</strong></li>
+                <li><strong>서포트 없이</strong> 출력</li>
+                <li>첫 출력은 <strong>기본 설정</strong>으로</li>
+                <li>결과 비교로 <strong>문제점 파악</strong></li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>출력 시작! 근데 왜 지켜봐야 해?<br><strong>"첫 층 모니터링"</strong>의 중요성을 알아보자!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic04/">← 이전: 필라멘트 로딩</a>
+            <a href="../topic06/">다음: 첫 층 모니터링 →</a>
+        </nav>
+    </div>
+</body>
+</html>

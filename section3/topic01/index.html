@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 모델링이 뭐야? - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #9B59B6; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #f3e5f5; border-left: 4px solid #9B59B6; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #7b1fa2; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #f3e5f5; padding: 2px 6px; border-radius: 4px; color: #7b1fa2; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 3D 모델 시각화 */
+        .model-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+        }
+        .model-visual h4 { color: white; margin-bottom: 20px; }
+        .cube-3d {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotate3d 8s infinite linear;
+        }
+        .cube-face {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border: 2px solid rgba(155, 89, 182, 0.8);
+            background: rgba(155, 89, 182, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+        }
+        .cube-face.front { transform: translateZ(50px); }
+        .cube-face.back { transform: rotateY(180deg) translateZ(50px); }
+        .cube-face.right { transform: rotateY(90deg) translateZ(50px); }
+        .cube-face.left { transform: rotateY(-90deg) translateZ(50px); }
+        .cube-face.top { transform: rotateX(90deg) translateZ(50px); }
+        .cube-face.bottom { transform: rotateX(-90deg) translateZ(50px); }
+        @keyframes rotate3d {
+            from { transform: rotateX(-20deg) rotateY(0deg); }
+            to { transform: rotateX(-20deg) rotateY(360deg); }
+        }
+        .model-labels {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            color: white;
+            font-size: 0.9rem;
+        }
+        .model-labels span { display: flex; align-items: center; gap: 6px; }
+        .axis-dot { width: 12px; height: 12px; border-radius: 50%; }
+        .axis-x { background: #ef5350; }
+        .axis-y { background: #4caf50; }
+        .axis-z { background: #2196f3; }
+
+        /* 파일 워크플로우 */
+        .workflow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        .workflow-step {
+            background: white;
+            border-radius: 12px;
+            padding: 16px 20px;
+            text-align: center;
+            border: 2px solid #eee;
+            min-width: 100px;
+        }
+        .workflow-step .icon { font-size: 2rem; margin-bottom: 8px; }
+        .workflow-step .label { font-size: 0.85rem; color: #666; }
+        .workflow-step .format { font-weight: 700; color: #9B59B6; }
+        .workflow-arrow { font-size: 1.5rem; color: #9B59B6; }
+
+        /* 모델링 방식 */
+        .methods {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .method-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #eee;
+            transition: all 0.3s;
+        }
+        .method-card:hover {
+            border-color: #9B59B6;
+            transform: translateY(-4px);
+        }
+        .method-card .icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .method-card h5 { margin-bottom: 8px; color: #333; }
+        .method-card p { font-size: 0.85rem; color: #666; }
+
+        .summary-box { background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #f3e5f5; border-left: 4px solid #9B59B6; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #7b1fa2; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #9B59B6; color: #9B59B6; }
+
+        @media (max-width: 600px) {
+            .methods { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 3</a><span>/</span><span style="color: #333;">토픽 01</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 3 · 토픽 01</span>
+            <h1>3D 모델링? 그거 전문가만 하는 거 아니야?</h1>
+            <p class="subtitle">누구나 할 수 있는 3D 모델링 첫걸음</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 3D 모델링이 뭐야?</h2>
+            <div class="chat">
+                <div class="q">3D 모델링이 정확히 뭐야?</div>
+                <div class="a">
+                    <p><span class="highlight">컴퓨터로 3차원 물체를 만드는 것</span>이야!</p>
+                    <p>현실에서 조각하거나 찰흙으로 빚는 것처럼,<br>화면 안에서 가상의 물체를 만들어.</p>
+
+                    <div class="model-visual">
+                        <h4>🎲 3D 모델 예시</h4>
+                        <div class="cube-3d">
+                            <div class="cube-face front"></div>
+                            <div class="cube-face back"></div>
+                            <div class="cube-face right"></div>
+                            <div class="cube-face left"></div>
+                            <div class="cube-face top"></div>
+                            <div class="cube-face bottom"></div>
+                        </div>
+                        <div class="model-labels">
+                            <span><span class="axis-dot axis-x"></span> X축 (좌우)</span>
+                            <span><span class="axis-dot axis-y"></span> Y축 (상하)</span>
+                            <span><span class="axis-dot axis-z"></span> Z축 (앞뒤)</span>
+                        </div>
+                    </div>
+
+                    <p>3D 모델은 <span class="key-point">X, Y, Z 세 축</span>으로 이루어진 공간에서 형태를 정의해!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 3D 프린팅까지의 여정</h2>
+            <div class="chat">
+                <div class="q">모델링하면 바로 출력할 수 있어?</div>
+                <div class="a">
+                    <p>거의! 이런 순서로 진행돼:</p>
+
+                    <div class="workflow">
+                        <div class="workflow-step">
+                            <div class="icon">🎨</div>
+                            <div class="label">3D 모델링</div>
+                            <div class="format">.blend, .obj</div>
+                        </div>
+                        <div class="workflow-arrow">→</div>
+                        <div class="workflow-step">
+                            <div class="icon">📐</div>
+                            <div class="label">STL 변환</div>
+                            <div class="format">.stl</div>
+                        </div>
+                        <div class="workflow-arrow">→</div>
+                        <div class="workflow-step">
+                            <div class="icon">🔪</div>
+                            <div class="label">슬라이싱</div>
+                            <div class="format">.gcode</div>
+                        </div>
+                        <div class="workflow-arrow">→</div>
+                        <div class="workflow-step">
+                            <div class="icon">🖨️</div>
+                            <div class="label">출력!</div>
+                            <div class="format">실물</div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 좋은 소식!</h4>
+                        <p>직접 모델링 안 해도 돼! 인터넷에 <strong>무료 STL 파일</strong>이 수백만 개 있어서 다운받아 바로 출력 가능해.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 모델을 얻는 방법</h2>
+            <div class="chat">
+                <div class="q">모델링 못하면 어떻게 해?</div>
+                <div class="a">
+                    <p>3가지 방법이 있어!</p>
+
+                    <div class="methods">
+                        <div class="method-card">
+                            <div class="icon">📥</div>
+                            <h5>다운로드</h5>
+                            <p>Thingiverse 등에서 무료/유료 파일 다운로드</p>
+                        </div>
+                        <div class="method-card">
+                            <div class="icon">✏️</div>
+                            <h5>직접 모델링</h5>
+                            <p>Tinkercad, Fusion 360 등으로 직접 제작</p>
+                        </div>
+                        <div class="method-card">
+                            <div class="icon">📸</div>
+                            <h5>3D 스캔</h5>
+                            <p>실물을 스캔해서 디지털로 변환</p>
+                        </div>
+                    </div>
+
+                    <p>입문자는 <span class="highlight">다운로드 → 간단한 모델링 → 복잡한 모델링</span> 순서로 배우는 게 좋아!</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>3D 모델링</strong> = 컴퓨터로 3차원 물체 만들기</li>
+                <li><strong>X, Y, Z 축</strong>으로 형태를 정의</li>
+                <li>워크플로우: <strong>모델링 → STL → 슬라이싱 → 출력</strong></li>
+                <li>직접 모델링 안 해도 <strong>무료 파일 다운로드</strong> 가능</li>
+                <li>전문가 아니어도 누구나 시작 가능!</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>그 무료 파일 어디서 구해?<br><strong>"Thingiverse? 뭔데 그게?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../../section2/topic10/">← 이전: 직구 vs 국내</a>
+            <a href="../topic02/">다음: 무료 모델 사이트 →</a>
+        </nav>
+    </div>
+</body>
+</html>

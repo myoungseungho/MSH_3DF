@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>직구 vs 국내 구매 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #4ECDC4; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #e0f7f6; border-left: 4px solid #4ECDC4; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #00897b; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #e0f7f6; padding: 2px 6px; border-radius: 4px; color: #00897b; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 비교 테이블 */
+        .compare-table {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .compare-table table { width: 100%; border-collapse: collapse; }
+        .compare-table th, .compare-table td { padding: 14px; text-align: center; border-bottom: 1px solid #eee; }
+        .compare-table th { background: #f8f9fa; }
+        .compare-table td:first-child { text-align: left; font-weight: 500; }
+        .compare-table tr:last-child td { border-bottom: none; }
+        .col-direct { background: #e8f5e9; }
+        .col-korea { background: #e3f2fd; }
+        .good { color: #2e7d32; font-weight: 600; }
+        .bad { color: #c62828; font-weight: 600; }
+
+        /* 가격 계산기 */
+        .price-calc {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .price-calc h4 { text-align: center; margin-bottom: 24px; }
+        .calc-example {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        .calc-example h5 { margin-bottom: 12px; color: #a5b4fc; }
+        .calc-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .calc-row:last-child { border-bottom: none; }
+        .calc-row.total { font-weight: 700; color: #fbbf24; font-size: 1.1rem; }
+        .calc-note {
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 12px;
+        }
+
+        /* 직구 플랫폼 */
+        .platforms {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .platform {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #eee;
+            transition: all 0.3s;
+        }
+        .platform:hover {
+            border-color: #667eea;
+            transform: translateY(-4px);
+        }
+        .platform .icon { font-size: 2rem; margin-bottom: 8px; }
+        .platform h5 { margin-bottom: 4px; }
+        .platform p { font-size: 0.85rem; color: #666; }
+
+        /* 주의사항 */
+        .caution-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .caution-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 4px solid #ff9800;
+        }
+        .caution-item h5 { color: #e65100; margin-bottom: 8px; }
+        .caution-item p { font-size: 0.9rem; color: #666; }
+
+        /* 추천 박스 */
+        .recommend-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 24px;
+            color: white;
+            margin: 30px 0;
+        }
+        .recommend-section h4 { margin-bottom: 16px; text-align: center; }
+        .recommend-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .recommend-item {
+            background: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+        .recommend-item .label { font-size: 0.85rem; opacity: 0.8; margin-bottom: 4px; }
+        .recommend-item .choice { font-weight: 700; font-size: 1.1rem; }
+
+        .summary-box { background: linear-gradient(135deg, #4ECDC4 0%, #44a08d 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #e0f7f6; border-left: 4px solid #4ECDC4; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #00897b; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #4ECDC4; color: #4ECDC4; }
+
+        @media (max-width: 600px) {
+            .platforms { grid-template-columns: 1fr; }
+            .caution-grid, .recommend-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 2</a><span>/</span><span style="color: #333;">토픽 10</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 2 · 토픽 10</span>
+            <h1>해외 직구하면 진짜 더 싸?</h1>
+            <p class="subtitle">직구 vs 국내 구매, 현명한 선택법</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 직구 vs 국내 비교</h2>
+            <div class="chat">
+                <div class="q">해외 직구가 진짜 싸?</div>
+                <div class="a">
+                    <p><span class="highlight">모델에 따라 다르지만</span> 보통 20~40% 저렴해!</p>
+
+                    <div class="compare-table">
+                        <table>
+                            <tr>
+                                <th>항목</th>
+                                <th class="col-direct">🌏 해외 직구</th>
+                                <th class="col-korea">🇰🇷 국내 구매</th>
+                            </tr>
+                            <tr>
+                                <td>가격</td>
+                                <td class="col-direct good">20~40% 저렴</td>
+                                <td class="col-korea bad">정가</td>
+                            </tr>
+                            <tr>
+                                <td>배송 기간</td>
+                                <td class="col-direct bad">2~4주</td>
+                                <td class="col-korea good">1~3일</td>
+                            </tr>
+                            <tr>
+                                <td>AS/교환</td>
+                                <td class="col-direct bad">어려움</td>
+                                <td class="col-korea good">쉬움</td>
+                            </tr>
+                            <tr>
+                                <td>관세</td>
+                                <td class="col-direct">150달러↑ 시 부과</td>
+                                <td class="col-korea good">없음</td>
+                            </tr>
+                            <tr>
+                                <td>제품 보증</td>
+                                <td class="col-direct bad">글로벌 보증만</td>
+                                <td class="col-korea good">국내 보증</td>
+                            </tr>
+                            <tr>
+                                <td>한글 지원</td>
+                                <td class="col-direct">없을 수 있음</td>
+                                <td class="col-korea good">있음</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 실제 가격 계산</h2>
+            <div class="chat">
+                <div class="q">관세 포함하면 얼마야?</div>
+                <div class="a">
+                    <div class="price-calc">
+                        <h4>💵 실제 비용 계산 예시</h4>
+
+                        <div class="calc-example">
+                            <h5>Ender-3 V3 SE 직구 시</h5>
+                            <div class="calc-row">
+                                <span>제품 가격</span>
+                                <span>$140 (약 18만원)</span>
+                            </div>
+                            <div class="calc-row">
+                                <span>배송비</span>
+                                <span>무료 ~ $20</span>
+                            </div>
+                            <div class="calc-row">
+                                <span>관세 (150달러↓)</span>
+                                <span>면제</span>
+                            </div>
+                            <div class="calc-row total">
+                                <span>총 비용</span>
+                                <span>약 18~20만원</span>
+                            </div>
+                        </div>
+
+                        <div class="calc-example">
+                            <h5>국내 구매 시</h5>
+                            <div class="calc-row">
+                                <span>제품 가격</span>
+                                <span>23~25만원</span>
+                            </div>
+                            <div class="calc-row">
+                                <span>배송비</span>
+                                <span>무료</span>
+                            </div>
+                            <div class="calc-row total">
+                                <span>총 비용</span>
+                                <span>약 23~25만원</span>
+                            </div>
+                        </div>
+
+                        <p class="calc-note">💡 직구 시 약 3~5만원 절약 가능!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 직구 플랫폼</h2>
+            <div class="chat">
+                <div class="q">어디서 직구해?</div>
+                <div class="a">
+                    <div class="platforms">
+                        <div class="platform">
+                            <div class="icon">🛒</div>
+                            <h5>알리익스프레스</h5>
+                            <p>가장 저렴, 배송 느림</p>
+                        </div>
+                        <div class="platform">
+                            <div class="icon">📦</div>
+                            <h5>아마존</h5>
+                            <p>빠른 배송, 가격 보통</p>
+                        </div>
+                        <div class="platform">
+                            <div class="icon">🏭</div>
+                            <h5>공식 스토어</h5>
+                            <p>보증 확실, 세일 기간 노리기</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 직구 팁</h4>
+                        <ul>
+                            <li><strong>광군제(11.11)</strong>, <strong>블랙프라이데이</strong> 때 최대 50% 할인!</li>
+                            <li>알리 "Choice" 배송은 1~2주면 도착</li>
+                            <li>공식 스토어에서 사야 정품 보장</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 직구 주의사항</h2>
+            <div class="chat">
+                <div class="q">직구할 때 주의할 점?</div>
+                <div class="a">
+                    <div class="caution-grid">
+                        <div class="caution-item">
+                            <h5>⚠️ 150달러 초과</h5>
+                            <p>관세 + 부가세 약 20% 추가 부과됨</p>
+                        </div>
+                        <div class="caution-item">
+                            <h5>⚠️ 파손 위험</h5>
+                            <p>배송 중 파손 시 교환/환불 어려움</p>
+                        </div>
+                        <div class="caution-item">
+                            <h5>⚠️ AS 불가</h5>
+                            <p>국내 AS 안 되는 경우 많음</p>
+                        </div>
+                        <div class="caution-item">
+                            <h5>⚠️ 전압 확인</h5>
+                            <p>220V 버전인지 반드시 확인!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 5: 결론</h2>
+            <div class="chat">
+                <div class="q">그래서 어디서 사야 해?</div>
+                <div class="a">
+                    <div class="recommend-section">
+                        <h4>🎯 상황별 추천</h4>
+                        <div class="recommend-grid">
+                            <div class="recommend-item">
+                                <div class="label">💰 예산이 빠듯하면</div>
+                                <div class="choice">직구 (세일 기간)</div>
+                            </div>
+                            <div class="recommend-item">
+                                <div class="label">🆘 AS가 걱정되면</div>
+                                <div class="choice">국내 구매</div>
+                            </div>
+                            <div class="recommend-item">
+                                <div class="label">⏰ 빨리 받고 싶으면</div>
+                                <div class="choice">국내 구매</div>
+                            </div>
+                            <div class="recommend-item">
+                                <div class="label">🔧 DIY 자신 있으면</div>
+                                <div class="choice">직구</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 입문자 최종 추천</h4>
+                        <p><strong>첫 프린터는 국내 구매</strong>를 추천해!<br>
+                        문제 생겼을 때 AS/교환이 쉽고, 커뮤니티 도움도 받기 좋아.<br>
+                        직구는 경험 쌓인 후 두 번째부터!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li>직구는 <strong>20~40% 저렴</strong>하지만 AS 어려움</li>
+                <li><strong>150달러 초과</strong> 시 관세 약 20% 추가</li>
+                <li>추천 플랫폼: <strong>알리/아마존/공식스토어</strong></li>
+                <li><strong>세일 기간</strong> (광군제/블프) 노리면 최대 50% 할인</li>
+                <li>입문자는 <strong>국내 구매</strong> 추천!</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🎉 섹션 2 완료!</h4>
+            <p>이제 어떤 프린터를 사야 하는지 알게 됐어!<br><strong>다음 섹션에서는 "3D 모델링과 파일 준비"</strong>에 대해 알아볼 거야!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic09/">← 이전: 중고 vs 신품</a>
+            <a href="../../section3/">다음 섹션: 모델링 기초 →</a>
+        </nav>
+    </div>
+</body>
+</html>

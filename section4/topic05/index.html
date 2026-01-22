@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CAD 기본 워크플로우 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #96CEB4; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #e8f5e9; border-left: 4px solid #96CEB4; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #2e7d32; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #e8f5e9; padding: 2px 6px; border-radius: 4px; color: #2e7d32; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 3단계 워크플로우 */
+        .workflow-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .workflow-visual h4 { text-align: center; margin-bottom: 24px; }
+        .workflow-steps {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .wf-step {
+            text-align: center;
+            flex: 1;
+            min-width: 100px;
+        }
+        .wf-step .icon-box {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .wf-step .icon { font-size: 3rem; }
+        .wf-step h5 { margin-bottom: 4px; color: #96CEB4; }
+        .wf-step p { font-size: 0.85rem; opacity: 0.8; }
+        .wf-arrow {
+            font-size: 2rem;
+            color: #96CEB4;
+        }
+
+        /* 스케치 설명 */
+        .sketch-visual {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .sketch-visual h4 { margin-bottom: 16px; }
+        .sketch-demo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .sketch-plane {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border: 2px dashed #2196f3;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .sketch-shape {
+            width: 80px;
+            height: 80px;
+            border: 3px solid #1976d2;
+            border-radius: 4px;
+        }
+        .sketch-plane::after {
+            content: 'XY 평면';
+            position: absolute;
+            bottom: -24px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* 돌출 애니메이션 */
+        .extrude-demo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .extrude-shape {
+            width: 80px;
+            height: 80px;
+            background: #667eea;
+            position: relative;
+            animation: extrudeUp 2s ease-in-out infinite;
+        }
+        .extrude-shape::before {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            left: 10%;
+            width: 80%;
+            height: 30px;
+            background: linear-gradient(180deg, #667eea 0%, rgba(102,126,234,0.3) 100%);
+            transform: skewX(-20deg);
+        }
+        @keyframes extrudeUp {
+            0%, 100% { height: 40px; }
+            50% { height: 100px; }
+        }
+
+        /* 단계별 상세 */
+        .step-detail {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 20px 0;
+            border-left: 4px solid #96CEB4;
+        }
+        .step-detail h4 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .step-detail .num {
+            width: 32px;
+            height: 32px;
+            background: #96CEB4;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        .step-detail ul { padding-left: 44px; color: #666; }
+        .step-detail li { padding: 4px 0; }
+
+        /* 예시 */
+        .example-box {
+            background: linear-gradient(135deg, #96CEB4 0%, #7ab89e 100%);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            color: white;
+        }
+        .example-box h4 { margin-bottom: 16px; }
+        .example-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .example-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255,255,255,0.2);
+            padding: 12px 16px;
+            border-radius: 8px;
+        }
+        .example-step .step-num {
+            background: white;
+            color: #96CEB4;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .summary-box { background: linear-gradient(135deg, #96CEB4 0%, #7ab89e 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #e8f5e9; border-left: 4px solid #96CEB4; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #2e7d32; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #96CEB4; color: #96CEB4; }
+
+        @media (max-width: 600px) {
+            .workflow-steps { flex-direction: column; }
+            .wf-arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 4</a><span>/</span><span style="color: #333;">토픽 05</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 4 · 토픽 05</span>
+            <h1>"스케치 → 돌출 → 완성" 이 3단계면 웬만한 건 다 돼</h1>
+            <p class="subtitle">CAD의 기본 워크플로우 마스터하기</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: CAD의 기본 원리</h2>
+            <div class="chat">
+                <div class="q">CAD는 어떻게 작동해?</div>
+                <div class="a">
+                    <p><span class="highlight">3단계</span>만 기억하면 돼!</p>
+
+                    <div class="workflow-visual">
+                        <h4>🔄 CAD 기본 워크플로우</h4>
+                        <div class="workflow-steps">
+                            <div class="wf-step">
+                                <div class="icon-box">
+                                    <span class="icon">✏️</span>
+                                </div>
+                                <h5>1. 스케치</h5>
+                                <p>2D 도형 그리기</p>
+                            </div>
+                            <span class="wf-arrow">→</span>
+                            <div class="wf-step">
+                                <div class="icon-box">
+                                    <span class="icon">📦</span>
+                                </div>
+                                <h5>2. 돌출</h5>
+                                <p>3D로 높이 주기</p>
+                            </div>
+                            <span class="wf-arrow">→</span>
+                            <div class="wf-step">
+                                <div class="icon-box">
+                                    <span class="icon">✨</span>
+                                </div>
+                                <h5>3. 완성</h5>
+                                <p>추가 작업</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>이 <span class="key-point">스케치 → 돌출</span> 패턴을 반복하면서 형태를 만들어가!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 스케치 (Sketch)</h2>
+            <div class="chat">
+                <div class="q">스케치가 뭐야?</div>
+                <div class="a">
+                    <div class="sketch-visual">
+                        <h4>✏️ 스케치 = 2D 도형 그리기</h4>
+                        <div class="sketch-demo">
+                            <div class="sketch-plane">
+                                <div class="sketch-shape"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-detail">
+                        <h4><span class="num">1</span> 스케치 단계</h4>
+                        <ul>
+                            <li>평면(XY, XZ, YZ)을 선택</li>
+                            <li>선, 사각형, 원 등 2D 도형 그리기</li>
+                            <li>치수를 정확히 지정</li>
+                            <li>도형이 완전히 구속되면 검은색으로 변함</li>
+                        </ul>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 핵심</h4>
+                        <p>스케치는 <strong>단면</strong>이라고 생각해!<br>
+                        이 단면을 위로 쭉 뽑으면 3D가 돼.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 돌출 (Extrude)</h2>
+            <div class="chat">
+                <div class="q">돌출이 뭐야?</div>
+                <div class="a">
+                    <div class="sketch-visual">
+                        <h4>📦 돌출 = 높이 주기</h4>
+                        <div class="sketch-demo">
+                            <div class="extrude-demo">
+                                <div class="extrude-shape"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-detail">
+                        <h4><span class="num">2</span> 돌출 단계</h4>
+                        <ul>
+                            <li>스케치한 2D 도형 선택</li>
+                            <li>Extrude(돌출) 명령 실행</li>
+                            <li>원하는 높이(mm) 입력</li>
+                            <li>2D → 3D 변환 완료!</li>
+                        </ul>
+                    </div>
+
+                    <p><strong>돌출 방향:</strong> 위로, 아래로, 양쪽 다 가능!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 실전 예시</h2>
+            <div class="chat">
+                <div class="q">실제로 해볼까?</div>
+                <div class="a">
+                    <div class="example-box">
+                        <h4>🔧 예시: USB 홀더 만들기</h4>
+                        <div class="example-steps">
+                            <div class="example-step">
+                                <span class="step-num">1</span>
+                                <span>XY 평면에 사각형 스케치 (50mm × 30mm)</span>
+                            </div>
+                            <div class="example-step">
+                                <span class="step-num">2</span>
+                                <span>10mm 높이로 돌출 → 베이스 완성</span>
+                            </div>
+                            <div class="example-step">
+                                <span class="step-num">3</span>
+                                <span>윗면에 USB 크기 사각형 스케치</span>
+                            </div>
+                            <div class="example-step">
+                                <span class="step-num">4</span>
+                                <span>아래로 돌출(빼기) → 홈 완성</span>
+                            </div>
+                            <div class="example-step">
+                                <span class="step-num">5</span>
+                                <span>모서리 라운드 처리 → 완성!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>이 패턴만 익히면 <span class="key-point">대부분의 실용적인 물건</span>을 만들 수 있어!</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li>CAD 기본: <strong>스케치 → 돌출 → 완성</strong></li>
+                <li><strong>스케치</strong>: 평면에 2D 도형 그리기</li>
+                <li><strong>돌출</strong>: 2D를 3D로 높이 주기</li>
+                <li>이 패턴을 <strong>반복</strong>해서 복잡한 형태 완성</li>
+                <li><strong>빼기 돌출</strong>로 구멍/홈 만들기</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>원리는 알겠는데 실제로 해보고 싶어!<br><strong>"내 책상에 딱 맞는 선반을 설계해볼까?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic04/">← 이전: Fusion 360 소개</a>
+            <a href="../topic06/">다음: 실측 설계 실습 →</a>
+        </nav>
+    </div>
+</body>
+</html>

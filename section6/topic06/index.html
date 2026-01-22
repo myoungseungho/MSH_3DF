@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>첫 층 모니터링 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #DDA0DD; color: #333; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fdf4fd; border-left: 4px solid #DDA0DD; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #8b5a8b; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #fdf4fd; padding: 2px 6px; border-radius: 4px; color: #8b5a8b; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 첫 층 시각화 */
+        .first-layer-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .first-layer-visual h4 { text-align: center; margin-bottom: 20px; }
+        .layer-examples {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        .layer-example {
+            text-align: center;
+            padding: 16px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+        }
+        .layer-demo {
+            height: 40px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .layer-line {
+            width: 80%;
+            border-radius: 2px;
+        }
+        .layer-line.good {
+            height: 6px;
+            background: linear-gradient(90deg, #51cf66, #51cf66);
+        }
+        .layer-line.too-high {
+            height: 3px;
+            background: #ff6b6b;
+            border: 1px dashed rgba(255,255,255,0.5);
+        }
+        .layer-line.too-low {
+            height: 10px;
+            background: #ffd93d;
+        }
+        .layer-example .label { font-size: 0.85rem; }
+        .layer-example .status { font-size: 0.75rem; margin-top: 4px; opacity: 0.8; }
+
+        /* 체크포인트 */
+        .checkpoints {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .checkpoint {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid #eee;
+        }
+        .checkpoint.warning { border-color: #ff6b6b; }
+        .checkpoint h5 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .checkpoint p { font-size: 0.85rem; color: #666; }
+
+        /* 타이밍 */
+        .timing-box {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #DDA0DD;
+        }
+        .timing-box h4 { margin-bottom: 16px; }
+        .timing-items {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .timing-item {
+            text-align: center;
+            padding: 16px 24px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        .timing-item .time { font-size: 1.5rem; font-weight: 700; color: #DDA0DD; }
+        .timing-item .desc { font-size: 0.85rem; color: #666; margin-top: 4px; }
+
+        .summary-box { background: linear-gradient(135deg, #DDA0DD 0%, #ba8fba 100%); color: #333; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #fdf4fd; border-left: 4px solid #DDA0DD; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #8b5a8b; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #DDA0DD; color: #8b5a8b; }
+
+        @media (max-width: 600px) {
+            .layer-examples, .checkpoints { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 6</a><span>/</span><span style="color: #333;">토픽 06</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 6 · 토픽 06</span>
+            <h1>드디어 출력 시작! 근데 왜 가만히 지켜봐야 해?</h1>
+            <p class="subtitle">첫 층 모니터링의 중요성</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 왜 지켜봐야 해?</h2>
+            <div class="chat">
+                <div class="q">그냥 틀어놓고 가면 안 돼?</div>
+                <div class="a">
+                    <p><span class="highlight">첫 층이 실패하면</span> 나머지 몇 시간이 의미 없어져!</p>
+
+                    <div class="first-layer-visual">
+                        <h4>👁️ 첫 층 상태 판별</h4>
+                        <div class="layer-examples">
+                            <div class="layer-example">
+                                <div class="layer-demo">
+                                    <div class="layer-line too-high"></div>
+                                </div>
+                                <div class="label">너무 높음</div>
+                                <div class="status">❌ 안 붙음</div>
+                            </div>
+                            <div class="layer-example">
+                                <div class="layer-demo">
+                                    <div class="layer-line good"></div>
+                                </div>
+                                <div class="label">적절함</div>
+                                <div class="status">✅ 살짝 눌림</div>
+                            </div>
+                            <div class="layer-example">
+                                <div class="layer-demo">
+                                    <div class="layer-line too-low"></div>
+                                </div>
+                                <div class="label">너무 낮음</div>
+                                <div class="status">❌ 과하게 눌림</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p><span class="key-point">처음 5~10분</span>만 확인하면<br>
+                    실패를 미리 막을 수 있어!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 뭘 봐야 해?</h2>
+            <div class="chat">
+                <div class="q">어떤 걸 확인해?</div>
+                <div class="a">
+                    <div class="checkpoints">
+                        <div class="checkpoint">
+                            <h5>✅ 접착 상태</h5>
+                            <p>필라멘트가 베드에 잘 붙어있는지</p>
+                        </div>
+                        <div class="checkpoint">
+                            <h5>✅ 라인 균일성</h5>
+                            <p>선 두께가 일정한지, 끊기지 않는지</p>
+                        </div>
+                        <div class="checkpoint">
+                            <h5>✅ 눌림 정도</h5>
+                            <p>살짝 눌린 느낌 (약간 넓적한 선)</p>
+                        </div>
+                        <div class="checkpoint">
+                            <h5>✅ 스커트/브림</h5>
+                            <p>주변 테두리가 잘 출력되는지</p>
+                        </div>
+                        <div class="checkpoint warning">
+                            <h5>⚠️ 말림 현상</h5>
+                            <p>모서리가 들리기 시작하면 위험!</p>
+                        </div>
+                        <div class="checkpoint warning">
+                            <h5>⚠️ 노즐 끌림</h5>
+                            <p>노즐이 출력물을 긁으면 높이 문제</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 언제까지?</h2>
+            <div class="chat">
+                <div class="q">몇 분 지켜보면 돼?</div>
+                <div class="a">
+                    <div class="timing-box">
+                        <h4>⏱️ 모니터링 타이밍</h4>
+                        <div class="timing-items">
+                            <div class="timing-item">
+                                <div class="time">1~2층</div>
+                                <div class="desc">가장 중요!<br>접착 확인</div>
+                            </div>
+                            <div class="timing-item">
+                                <div class="time">5~10분</div>
+                                <div class="desc">안정화 확인<br>말림 체크</div>
+                            </div>
+                            <div class="timing-item">
+                                <div class="time">30분</div>
+                                <div class="desc">초기 형태<br>문제 없으면 OK</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>첫 30분이 괜찮으면 <span class="highlight">대부분 성공</span>해!<br>
+                    그래도 가끔 확인하는 게 좋아.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 문제 발견시</h2>
+            <div class="chat">
+                <div class="q">잘못되면 어떻게 해?</div>
+                <div class="a">
+                    <ol>
+                        <li><strong>즉시 정지</strong>: 프린터 일시정지 또는 취소</li>
+                        <li><strong>노즐 청소</strong>: 붙은 필라멘트 제거</li>
+                        <li><strong>베드 청소</strong>: IPA로 기름기 제거</li>
+                        <li><strong>레벨링 재확인</strong>: 종이 테스트 다시</li>
+                        <li><strong>재시작</strong>: 처음부터 다시 출력</li>
+                    </ol>
+
+                    <div class="insight-box">
+                        <h4>💡 빠른 판단이 핵심!</h4>
+                        <p>잘못된 출력을 끝까지 방치하면<br>
+                        <strong>재료 낭비 + 시간 낭비</strong>. 문제 보이면 바로 멈춰!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>첫 층 = 성공의 90%</strong></li>
+                <li>처음 <strong>5~10분</strong>은 꼭 지켜보기</li>
+                <li>확인: 접착, 균일성, 눌림 정도</li>
+                <li>위험: 말림, 노즐 끌림</li>
+                <li>문제시 <strong>즉시 정지</strong> → 재조정</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>그래도 실패했어...<br><strong>"흔한 실패 원인 TOP 5"</strong>를 알아보자!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic05/">← 이전: Benchy 테스트</a>
+            <a href="../topic07/">다음: 흔한 실패 원인 →</a>
+        </nav>
+    </div>
+</body>
+</html>

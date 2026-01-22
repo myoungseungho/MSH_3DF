@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>슬라이서란? - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #9B59B6; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #f3e5f5; border-left: 4px solid #9B59B6; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #7b1fa2; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #f3e5f5; padding: 2px 6px; border-radius: 4px; color: #7b1fa2; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 슬라이싱 시각화 */
+        .slice-visual {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+            color: white;
+        }
+        .slice-visual h4 { margin-bottom: 20px; }
+        .slice-demo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        .model-3d {
+            width: 100px;
+            height: 120px;
+            background: linear-gradient(180deg, #667eea, #764ba2);
+            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+        }
+        .slice-arrow { font-size: 2rem; color: #667eea; }
+        .sliced-model {
+            width: 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .slice-layer {
+            height: 6px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
+            animation: sliceIn 2s ease-out infinite;
+        }
+        .slice-layer:nth-child(1) { width: 20%; margin-left: 40%; animation-delay: 0s; }
+        .slice-layer:nth-child(2) { width: 30%; margin-left: 35%; animation-delay: 0.1s; }
+        .slice-layer:nth-child(3) { width: 40%; margin-left: 30%; animation-delay: 0.2s; }
+        .slice-layer:nth-child(4) { width: 50%; margin-left: 25%; animation-delay: 0.3s; }
+        .slice-layer:nth-child(5) { width: 60%; margin-left: 20%; animation-delay: 0.4s; }
+        .slice-layer:nth-child(6) { width: 70%; margin-left: 15%; animation-delay: 0.5s; }
+        .slice-layer:nth-child(7) { width: 80%; margin-left: 10%; animation-delay: 0.6s; }
+        .slice-layer:nth-child(8) { width: 90%; margin-left: 5%; animation-delay: 0.7s; }
+        .slice-layer:nth-child(9) { width: 100%; animation-delay: 0.8s; }
+        @keyframes sliceIn {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* 슬라이서 비교 */
+        .slicer-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .slicer-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #eee;
+            transition: all 0.3s;
+        }
+        .slicer-card:hover {
+            border-color: #9B59B6;
+            transform: translateY(-4px);
+        }
+        .slicer-card .icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .slicer-card h5 { margin-bottom: 4px; }
+        .slicer-card .brand { font-size: 0.8rem; color: #666; margin-bottom: 8px; }
+        .slicer-card .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+        .slicer-tag {
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+        }
+        .tag-free { background: #e8f5e9; color: #2e7d32; }
+        .tag-easy { background: #e3f2fd; color: #1565c0; }
+        .tag-pro { background: #fff3e0; color: #e65100; }
+
+        /* 기본 설정 */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 30px 0;
+        }
+        .setting-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #eee;
+        }
+        .setting-item h5 { color: #9B59B6; margin-bottom: 8px; }
+        .setting-item .value { font-size: 1.3rem; font-weight: 700; color: #333; }
+        .setting-item p { font-size: 0.85rem; color: #666; margin-top: 4px; }
+
+        .summary-box { background: linear-gradient(135deg, #9B59B6 0%, #8E44AD 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #f3e5f5; border-left: 4px solid #9B59B6; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #7b1fa2; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #9B59B6; color: #9B59B6; }
+
+        @media (max-width: 600px) {
+            .slicer-cards { grid-template-columns: 1fr; }
+            .settings-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 3</a><span>/</span><span style="color: #333;">토픽 07</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 3 · 토픽 07</span>
+            <h1>슬라이서? STL을 잘라야 출력할 수 있다고?</h1>
+            <p class="subtitle">3D 모델을 프린터가 이해하는 언어로 번역</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 슬라이서가 뭐야?</h2>
+            <div class="chat">
+                <div class="q">왜 슬라이싱이 필요해?</div>
+                <div class="a">
+                    <p>프린터는 STL 파일을 <span class="highlight">직접 이해 못 해!</span></p>
+                    <p>슬라이서가 3D 모델을 <span class="key-point">층층이 잘라서 G-code로 변환</span>해줘.</p>
+
+                    <div class="slice-visual">
+                        <h4>🔪 슬라이싱 과정</h4>
+                        <div class="slice-demo">
+                            <div class="model-3d"></div>
+                            <div class="slice-arrow">→</div>
+                            <div class="sliced-model">
+                                <div class="slice-layer"></div>
+                                <div class="slice-layer"></div>
+                                <div class="slice-layer"></div>
+                                <div class="slice-layer"></div>
+                                <div class="slice-layer"></div>
+                                <div class="slice-layer"></div>
+                                <div class="slice-layer"></div>
+                                <div class="slice-layer"></div>
+                                <div class="slice-layer"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>슬라이서가 하는 일:</p>
+                    <ul>
+                        <li>모델을 수백~수천 층으로 분해</li>
+                        <li>각 층마다 노즐 이동 경로 계산</li>
+                        <li>서포트, 인필 등 자동 생성</li>
+                        <li>G-code 파일로 저장</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 슬라이서 종류</h2>
+            <div class="chat">
+                <div class="q">어떤 슬라이서 써?</div>
+                <div class="a">
+                    <div class="slicer-cards">
+                        <div class="slicer-card">
+                            <div class="icon">🟢</div>
+                            <h5>Cura</h5>
+                            <div class="brand">Ultimaker</div>
+                            <div class="tags">
+                                <span class="slicer-tag tag-free">무료</span>
+                                <span class="slicer-tag tag-easy">초보 추천</span>
+                            </div>
+                        </div>
+                        <div class="slicer-card">
+                            <div class="icon">🟠</div>
+                            <h5>PrusaSlicer</h5>
+                            <div class="brand">Prusa</div>
+                            <div class="tags">
+                                <span class="slicer-tag tag-free">무료</span>
+                                <span class="slicer-tag tag-pro">기능 풍부</span>
+                            </div>
+                        </div>
+                        <div class="slicer-card">
+                            <div class="icon">🟣</div>
+                            <h5>Bambu Studio</h5>
+                            <div class="brand">Bambu Lab</div>
+                            <div class="tags">
+                                <span class="slicer-tag tag-free">무료</span>
+                                <span class="slicer-tag tag-easy">밤부 전용</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 추천</h4>
+                        <p><strong>Cura</strong>: 입문자 추천, 대부분 프린터 지원<br>
+                        <strong>Bambu Studio</strong>: 밤부랩 프린터 사용자 필수</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 기본 설정</h2>
+            <div class="chat">
+                <div class="q">처음에 뭘 설정해야 해?</div>
+                <div class="a">
+                    <p>입문자가 알아야 할 <span class="highlight">핵심 설정 4가지</span>:</p>
+
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <h5>레이어 높이</h5>
+                            <div class="value">0.2mm</div>
+                            <p>층 두께. 낮을수록 정밀, 오래 걸림</p>
+                        </div>
+                        <div class="setting-item">
+                            <h5>인필</h5>
+                            <div class="value">20%</div>
+                            <p>내부 채움. 높을수록 튼튼, 오래 걸림</p>
+                        </div>
+                        <div class="setting-item">
+                            <h5>출력 속도</h5>
+                            <div class="value">50mm/s</div>
+                            <p>빠를수록 빠름, 품질 떨어질 수 있음</p>
+                        </div>
+                        <div class="setting-item">
+                            <h5>서포트</h5>
+                            <div class="value">필요 시 ON</div>
+                            <p>공중에 뜨는 부분이 있으면 켜기</p>
+                        </div>
+                    </div>
+
+                    <p>처음엔 <span class="key-point">기본값 그대로</span> 써도 충분해! 나중에 하나씩 조절해봐.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>슬라이서</strong>: STL → G-code 변환 프로그램</li>
+                <li>모델을 <strong>층으로 잘라서</strong> 노즐 경로 계산</li>
+                <li>추천: <strong>Cura</strong> (범용), <strong>Bambu Studio</strong> (밤부)</li>
+                <li>핵심 설정: <strong>레이어, 인필, 속도, 서포트</strong></li>
+                <li>입문자는 <strong>기본값으로 시작</strong>!</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>슬라이서는 알겠는데...<br><strong>"모델 크기 조절은 어떻게 해?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic06/">← 이전: 3D 스캔</a>
+            <a href="../topic08/">다음: 모델 크기 조절 →</a>
+        </nav>
+    </div>
+</body>
+</html>

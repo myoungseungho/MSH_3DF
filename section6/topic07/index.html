@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>흔한 실패 원인 TOP 5 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #DDA0DD; color: #333; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fdf4fd; border-left: 4px solid #DDA0DD; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #8b5a8b; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #fdf4fd; padding: 2px 6px; border-radius: 4px; color: #8b5a8b; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* TOP 5 카드 */
+        .failure-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .failure-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid #eee;
+            display: grid;
+            grid-template-columns: 60px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        .failure-card:hover {
+            border-color: #DDA0DD;
+        }
+        .rank {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #DDA0DD 0%, #ba8fba 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .failure-content h4 {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .failure-content .symptom {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 12px;
+            padding: 8px 12px;
+            background: #ffebee;
+            border-radius: 8px;
+        }
+        .failure-content .solution {
+            font-size: 0.9rem;
+            padding: 8px 12px;
+            background: #e8f5e9;
+            border-radius: 8px;
+        }
+        .failure-content .solution strong { color: #2e7d32; }
+
+        /* 예방 팁 */
+        .prevention-box {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .prevention-box h4 { text-align: center; margin-bottom: 20px; }
+        .prevention-items {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .prevention-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+        }
+        .prevention-item .icon { font-size: 1.5rem; }
+
+        .summary-box { background: linear-gradient(135deg, #DDA0DD 0%, #ba8fba 100%); color: #333; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #fdf4fd; border-left: 4px solid #DDA0DD; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #8b5a8b; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #DDA0DD; color: #8b5a8b; }
+
+        @media (max-width: 600px) {
+            .failure-card { grid-template-columns: 1fr; }
+            .rank { margin: 0 auto; }
+            .prevention-items { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 6</a><span>/</span><span style="color: #333;">토픽 07</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 6 · 토픽 07</span>
+            <h1>4시간 기다렸는데 실패했어... 왜?</h1>
+            <p class="subtitle">흔한 실패 원인 TOP 5</p>
+        </header>
+
+        <section class="conversation">
+            <h2>실패 원인 TOP 5</h2>
+            <div class="chat">
+                <div class="q">왜 자꾸 실패해?</div>
+                <div class="a">
+                    <p>입문자가 <span class="highlight">가장 많이 겪는</span> 실패 원인 TOP 5!</p>
+
+                    <div class="failure-cards">
+                        <div class="failure-card">
+                            <div class="rank">1</div>
+                            <div class="failure-content">
+                                <h4>🎯 베드 레벨링 불량</h4>
+                                <div class="symptom">❌ 첫 층 안 붙음, 한쪽만 붙음, 스파게티</div>
+                                <div class="solution">✅ <strong>해결:</strong> 종이 테스트 재실행, 4코너 반복 확인</div>
+                            </div>
+                        </div>
+
+                        <div class="failure-card">
+                            <div class="rank">2</div>
+                            <div class="failure-content">
+                                <h4>🧹 베드 오염</h4>
+                                <div class="symptom">❌ 레벨링 맞는데 안 붙음, 출력 중 떨어짐</div>
+                                <div class="solution">✅ <strong>해결:</strong> IPA로 기름기 제거, 손으로 만지지 않기</div>
+                            </div>
+                        </div>
+
+                        <div class="failure-card">
+                            <div class="rank">3</div>
+                            <div class="failure-content">
+                                <h4>🌡️ 온도 설정 오류</h4>
+                                <div class="symptom">❌ 필라멘트 안 나옴, 뭉침, 너무 흐름</div>
+                                <div class="solution">✅ <strong>해결:</strong> 재료별 권장 온도 확인 (PLA: 200°C / 60°C)</div>
+                            </div>
+                        </div>
+
+                        <div class="failure-card">
+                            <div class="rank">4</div>
+                            <div class="failure-content">
+                                <h4>💨 습기 먹은 필라멘트</h4>
+                                <div class="symptom">❌ 치직 소리, 표면 거침, 접착 불량</div>
+                                <div class="solution">✅ <strong>해결:</strong> 드라이박스 건조 (50°C, 4시간+), 밀봉 보관</div>
+                            </div>
+                        </div>
+
+                        <div class="failure-card">
+                            <div class="rank">5</div>
+                            <div class="failure-content">
+                                <h4>🔧 노즐 막힘</h4>
+                                <div class="symptom">❌ 압출 안 됨, 불규칙 압출, 클릭 소리</div>
+                                <div class="solution">✅ <strong>해결:</strong> 콜드풀, 노즐 청소 또는 교체</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>예방이 최선!</h2>
+            <div class="chat">
+                <div class="q">실패 안 하려면?</div>
+                <div class="a">
+                    <div class="prevention-box">
+                        <h4>🛡️ 실패 예방 습관</h4>
+                        <div class="prevention-items">
+                            <div class="prevention-item">
+                                <div class="icon">📋</div>
+                                <span>출력 전 레벨링 확인</span>
+                            </div>
+                            <div class="prevention-item">
+                                <div class="icon">🧴</div>
+                                <span>베드 IPA 청소</span>
+                            </div>
+                            <div class="prevention-item">
+                                <div class="icon">👁️</div>
+                                <span>첫 층 모니터링</span>
+                            </div>
+                            <div class="prevention-item">
+                                <div class="icon">📦</div>
+                                <span>필라멘트 밀봉 보관</span>
+                            </div>
+                            <div class="prevention-item">
+                                <div class="icon">🌡️</div>
+                                <span>재료별 온도 확인</span>
+                            </div>
+                            <div class="prevention-item">
+                                <div class="icon">🔧</div>
+                                <span>정기적 유지보수</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p><span class="key-point">80%는 레벨링과 청소</span>로 해결돼!<br>
+                    기본만 잘 지켜도 대부분 성공해.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>실패도 배움!</h2>
+            <div class="chat">
+                <div class="q">자꾸 실패하니까 좌절돼...</div>
+                <div class="a">
+                    <div class="insight-box">
+                        <h4>💪 모든 고수도 실패했어!</h4>
+                        <p>3D 프린팅은 <strong>시행착오의 취미</strong>야.<br>
+                        실패할 때마다 배우고, 점점 성공률이 올라가!</p>
+                    </div>
+
+                    <ul>
+                        <li>실패한 원인을 <strong>기록</strong>해두기</li>
+                        <li><strong>한 번에 하나씩</strong> 설정 변경하기</li>
+                        <li>커뮤니티에 <strong>질문</strong>하기 (사진 첨부!)</li>
+                        <li>성공 설정을 <strong>프로필로 저장</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 실패 원인 TOP 5 요약</h3>
+            <ul>
+                <li><strong>1위</strong>: 베드 레벨링 불량</li>
+                <li><strong>2위</strong>: 베드 오염 (기름기)</li>
+                <li><strong>3위</strong>: 온도 설정 오류</li>
+                <li><strong>4위</strong>: 습기 먹은 필라멘트</li>
+                <li><strong>5위</strong>: 노즐 막힘</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>1위 문제, 접착 불량!<br><strong>"바닥이 안 붙을 때 해결법"</strong>을 자세히 알아보자!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic06/">← 이전: 첫 층 모니터링</a>
+            <a href="../topic08/">다음: 접착 불량 해결 →</a>
+        </nav>
+    </div>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>용도별 추천 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #4ECDC4; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #e0f7f6; border-left: 4px solid #4ECDC4; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #00897b; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #e0f7f6; padding: 2px 6px; border-radius: 4px; color: #00897b; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 용도별 카드 */
+        .use-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin: 30px 0;
+        }
+        .use-card {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            border-left: 6px solid;
+            display: grid;
+            grid-template-columns: 80px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+        .use-card.figure { border-color: #9c27b0; }
+        .use-card.functional { border-color: #2196f3; }
+        .use-card.hobby { border-color: #ff9800; }
+        .use-card.education { border-color: #4caf50; }
+        .use-card.business { border-color: #f44336; }
+        .use-icon {
+            width: 80px;
+            height: 80px;
+            background: #f8f9fa;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+        }
+        .use-info h4 { margin-bottom: 8px; font-size: 1.2rem; }
+        .use-info .desc { color: #666; font-size: 0.95rem; margin-bottom: 12px; }
+        .use-recommend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .recommend-tag {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .tag-fdm { background: #e3f2fd; color: #1565c0; }
+        .tag-resin { background: #f3e5f5; color: #7b1fa2; }
+        .tag-model {
+            background: #fff3e0;
+            color: #e65100;
+            border: 1px dashed #e65100;
+        }
+
+        /* 결정 플로우차트 */
+        .decision-flow {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .decision-flow h4 { text-align: center; margin-bottom: 24px; }
+        .flow-chart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+        .flow-question {
+            background: rgba(255,255,255,0.1);
+            padding: 16px 24px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 300px;
+        }
+        .flow-arrows {
+            display: flex;
+            gap: 40px;
+        }
+        .flow-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .arrow-label { font-size: 0.85rem; opacity: 0.8; }
+        .arrow-icon { font-size: 1.5rem; }
+        .flow-answer {
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        .flow-answer.fdm { background: #2196f3; }
+        .flow-answer.resin { background: #9c27b0; }
+
+        /* 복합 추천 */
+        .combo-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 24px;
+            color: white;
+            margin: 30px 0;
+            text-align: center;
+        }
+        .combo-box h4 { margin-bottom: 12px; }
+        .combo-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .combo-item {
+            background: rgba(255,255,255,0.2);
+            padding: 16px 24px;
+            border-radius: 12px;
+        }
+        .combo-item .type { font-size: 0.85rem; opacity: 0.8; margin-bottom: 4px; }
+        .combo-item .name { font-weight: 700; font-size: 1.1rem; }
+        .combo-plus { font-size: 2rem; font-weight: 700; }
+
+        .summary-box { background: linear-gradient(135deg, #4ECDC4 0%, #44a08d 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #e0f7f6; border-left: 4px solid #4ECDC4; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #00897b; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #4ECDC4; color: #4ECDC4; }
+
+        @media (max-width: 600px) {
+            .use-card { grid-template-columns: 1fr; }
+            .use-icon { margin: 0 auto; }
+            .flow-arrows { flex-direction: column; gap: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 2</a><span>/</span><span style="color: #333;">토픽 08</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 2 · 토픽 08</span>
+            <h1>피규어 만들고 싶은데 FDM 사야 해?</h1>
+            <p class="subtitle">용도별 최적의 프린터 선택 가이드</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 용도별 추천</h2>
+            <div class="chat">
+                <div class="q">내 목적에 맞는 프린터가 뭐야?</div>
+                <div class="a">
+                    <p>만들고 싶은 게 뭐냐에 따라 <span class="highlight">최적의 선택</span>이 달라!</p>
+
+                    <div class="use-cards">
+                        <div class="use-card figure">
+                            <div class="use-icon">🎨</div>
+                            <div class="use-info">
+                                <h4>피규어 / 미니어처</h4>
+                                <p class="desc">애니 피규어, 게임 캐릭터, 보드게임 말, 작은 조형물</p>
+                                <div class="use-recommend">
+                                    <span class="recommend-tag tag-resin">✅ 레진 (필수!)</span>
+                                    <span class="recommend-tag tag-model">Elegoo Mars / Saturn</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="use-card functional">
+                            <div class="use-icon">🔧</div>
+                            <div class="use-info">
+                                <h4>기능성 부품 / DIY</h4>
+                                <p class="desc">케이스, 브라켓, 홀더, 수리 부품, 정리함</p>
+                                <div class="use-recommend">
+                                    <span class="recommend-tag tag-fdm">✅ FDM (추천)</span>
+                                    <span class="recommend-tag tag-model">Bambu A1 / Ender-3</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="use-card hobby">
+                            <div class="use-icon">🎮</div>
+                            <div class="use-info">
+                                <h4>취미 / 코스프레</h4>
+                                <p class="desc">헬멧, 갑옷, 무기, 소품, 코스튬 부품</p>
+                                <div class="use-recommend">
+                                    <span class="recommend-tag tag-fdm">✅ FDM (큰 사이즈)</span>
+                                    <span class="recommend-tag tag-model">대형 Ender-3 Max</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="use-card education">
+                            <div class="use-icon">📚</div>
+                            <div class="use-info">
+                                <h4>교육 / 프로토타입</h4>
+                                <p class="desc">학교 프로젝트, 아이디어 검증, 모형 제작</p>
+                                <div class="use-recommend">
+                                    <span class="recommend-tag tag-fdm">✅ FDM (쉽고 안전)</span>
+                                    <span class="recommend-tag tag-model">Bambu A1 Mini</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="use-card business">
+                            <div class="use-icon">💼</div>
+                            <div class="use-info">
+                                <h4>소규모 사업 / 판매</h4>
+                                <p class="desc">주문 제작, 굿즈 판매, 시제품 제작</p>
+                                <div class="use-recommend">
+                                    <span class="recommend-tag tag-fdm">FDM + 레진 (둘 다)</span>
+                                    <span class="recommend-tag tag-model">Bambu P1S + Saturn</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: 빠른 결정 가이드</h2>
+            <div class="chat">
+                <div class="q">그냥 간단하게 알려줘!</div>
+                <div class="a">
+                    <div class="decision-flow">
+                        <h4>🤔 30초 결정 플로우</h4>
+                        <div class="flow-chart">
+                            <div class="flow-question">
+                                정밀한 디테일이<br>중요해?
+                            </div>
+                            <div class="flow-arrows">
+                                <div class="flow-arrow">
+                                    <span class="arrow-label">YES</span>
+                                    <span class="arrow-icon">↓</span>
+                                    <div class="flow-answer resin">레진 프린터</div>
+                                </div>
+                                <div class="flow-arrow">
+                                    <span class="arrow-label">NO</span>
+                                    <span class="arrow-icon">↓</span>
+                                    <div class="flow-answer fdm">FDM 프린터</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 더 쉽게!</h4>
+                        <ul>
+                            <li><strong>작고 정밀한 것</strong> (피규어, 주얼리) → 레진</li>
+                            <li><strong>크고 튼튼한 것</strong> (케이스, 부품) → FDM</li>
+                            <li><strong>둘 다 필요해!</strong> → FDM 먼저, 레진은 나중에</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 둘 다 하고 싶다면?</h2>
+            <div class="chat">
+                <div class="q">피규어도 만들고 부품도 만들고 싶은데?</div>
+                <div class="a">
+                    <p>그럼 <span class="key-point">두 대 다 사는 게 답</span>이야!</p>
+
+                    <div class="combo-box">
+                        <h4>🎯 꿈의 조합 (100만원 이내)</h4>
+                        <div class="combo-content">
+                            <div class="combo-item">
+                                <div class="type">FDM</div>
+                                <div class="name">Bambu A1 Mini</div>
+                            </div>
+                            <div class="combo-plus">+</div>
+                            <div class="combo-item">
+                                <div class="type">레진</div>
+                                <div class="name">Elegoo Mars 3</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>하지만 처음이라면 <span class="highlight">FDM 먼저 시작</span>하는 걸 추천해!</p>
+                    <ul>
+                        <li>FDM이 더 쉽고 안전해서 입문에 적합</li>
+                        <li>3D 프린팅 기초를 익힌 뒤 레진 도전</li>
+                        <li>레진은 후처리가 복잡하고 관리 필요</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>피규어/미니어처</strong> → 레진 프린터 (필수)</li>
+                <li><strong>기능성 부품/DIY</strong> → FDM 프린터</li>
+                <li><strong>코스프레/대형</strong> → 대형 FDM</li>
+                <li><strong>교육/입문</strong> → FDM (안전하고 쉬움)</li>
+                <li>처음이면 <strong>FDM 먼저</strong>, 레진은 나중에!</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>새 거 사기 부담스러운데...<br><strong>"중고로 사면 위험해? 뭘 확인해야 해?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic07/">← 이전: 입문자 추천</a>
+            <a href="../topic09/">다음: 중고 vs 신품 →</a>
+        </nav>
+    </div>
+</body>
+</html>

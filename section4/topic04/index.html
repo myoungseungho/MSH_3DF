@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fusion 360 소개 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #96CEB4; color: white; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #e8f5e9; border-left: 4px solid #96CEB4; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #2e7d32; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #e8f5e9; padding: 2px 6px; border-radius: 4px; color: #2e7d32; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* Fusion 360 로고 스타일 */
+        .fusion-hero {
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            color: white;
+            text-align: center;
+        }
+        .fusion-hero .logo {
+            font-size: 4rem;
+            margin-bottom: 16px;
+        }
+        .fusion-hero h3 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+        .fusion-hero p {
+            opacity: 0.9;
+        }
+        .fusion-hero .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            margin-top: 16px;
+            font-weight: 600;
+        }
+
+        /* 비교 테이블 */
+        .compare-table {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .compare-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .compare-table th, .compare-table td {
+            padding: 16px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+        .compare-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+        .compare-table td:first-child {
+            text-align: left;
+            font-weight: 500;
+        }
+        .check { color: #4caf50; font-size: 1.2rem; }
+        .partial { color: #ff9800; font-size: 1.2rem; }
+
+        /* 라이선스 안내 */
+        .license-info {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .license-info h4 { text-align: center; margin-bottom: 20px; }
+        .license-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        .license-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .license-card.free {
+            border: 2px solid #4caf50;
+        }
+        .license-card .price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .license-card .price.free-price { color: #4caf50; }
+        .license-card .type { margin-bottom: 12px; opacity: 0.8; }
+        .license-card ul {
+            text-align: left;
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        .license-card li { padding: 4px 0; }
+
+        /* 설치 단계 */
+        .install-steps {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .install-steps h4 { margin-bottom: 16px; }
+        .step-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        .step-item .num {
+            width: 32px;
+            height: 32px;
+            background: #FF6B35;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .summary-box { background: linear-gradient(135deg, #96CEB4 0%, #7ab89e 100%); color: white; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+        .insight-box { background: #e8f5e9; border-left: 4px solid #96CEB4; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #2e7d32; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #96CEB4; color: #96CEB4; }
+
+        @media (max-width: 600px) {
+            .license-cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 4</a><span>/</span><span style="color: #333;">토픽 04</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 4 · 토픽 04</span>
+            <h1>Fusion 360이 무료라고? 전문가용인데?</h1>
+            <p class="subtitle">무료로 사용하는 전문 CAD 소프트웨어</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: Fusion 360이 뭐야?</h2>
+            <div class="chat">
+                <div class="q">Tinkercad보다 뭐가 좋아?</div>
+                <div class="a">
+                    <div class="fusion-hero">
+                        <div class="logo">⚙️</div>
+                        <h3>Autodesk Fusion 360</h3>
+                        <p>전문가가 쓰는 CAD 소프트웨어</p>
+                        <div class="badge">개인 사용자 무료!</div>
+                    </div>
+
+                    <p><span class="highlight">전문 CAD</span>인데 개인은 무료로 쓸 수 있어! Tinkercad의 상위 버전이라고 보면 돼.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: Tinkercad vs Fusion 360</h2>
+            <div class="chat">
+                <div class="q">뭐가 다른데?</div>
+                <div class="a">
+                    <div class="compare-table">
+                        <table>
+                            <tr>
+                                <th>기능</th>
+                                <th>Tinkercad</th>
+                                <th>Fusion 360</th>
+                            </tr>
+                            <tr>
+                                <td>난이도</td>
+                                <td>⭐ 매우 쉬움</td>
+                                <td>⭐⭐⭐ 중간</td>
+                            </tr>
+                            <tr>
+                                <td>정밀 치수</td>
+                                <td><span class="partial">△</span></td>
+                                <td><span class="check">✓</span></td>
+                            </tr>
+                            <tr>
+                                <td>파라메트릭</td>
+                                <td><span class="partial">△</span></td>
+                                <td><span class="check">✓</span></td>
+                            </tr>
+                            <tr>
+                                <td>복잡한 곡면</td>
+                                <td>❌</td>
+                                <td><span class="check">✓</span></td>
+                            </tr>
+                            <tr>
+                                <td>조립 시뮬레이션</td>
+                                <td>❌</td>
+                                <td><span class="check">✓</span></td>
+                            </tr>
+                            <tr>
+                                <td>웹 기반</td>
+                                <td><span class="check">✓</span></td>
+                                <td>설치 필요</td>
+                            </tr>
+                            <tr>
+                                <td>가격</td>
+                                <td>무료</td>
+                                <td>개인 무료</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4>💡 추천</h4>
+                        <p><strong>Tinkercad</strong>: 간단한 소품, 입문용<br>
+                        <strong>Fusion 360</strong>: 정밀 부품, 복잡한 설계</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 무료 라이선스</h2>
+            <div class="chat">
+                <div class="q">진짜 무료야? 제한 있어?</div>
+                <div class="a">
+                    <div class="license-info">
+                        <h4>💳 Fusion 360 라이선스</h4>
+                        <div class="license-cards">
+                            <div class="license-card free">
+                                <div class="price free-price">무료</div>
+                                <div class="type">개인용 (Personal Use)</div>
+                                <ul>
+                                    <li>✓ 비상업적 개인 프로젝트</li>
+                                    <li>✓ 취미, 학습 목적</li>
+                                    <li>✓ 연간 수익 $1,000 미만</li>
+                                    <li>✓ 대부분 기능 사용 가능</li>
+                                </ul>
+                            </div>
+                            <div class="license-card">
+                                <div class="price">$545/년</div>
+                                <div class="type">상업용 (Commercial)</div>
+                                <ul>
+                                    <li>✓ 상업적 사용</li>
+                                    <li>✓ 팀 협업</li>
+                                    <li>✓ 고급 시뮬레이션</li>
+                                    <li>✓ 우선 지원</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p><span class="key-point">취미로 쓰면 무료!</span> 개인 프로젝트는 충분히 가능해.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 4: 설치하기</h2>
+            <div class="chat">
+                <div class="q">어떻게 시작해?</div>
+                <div class="a">
+                    <div class="install-steps">
+                        <h4>⬇️ Fusion 360 설치</h4>
+                        <div class="step-list">
+                            <div class="step-item">
+                                <div class="num">1</div>
+                                <span>autodesk.com/fusion360 접속</span>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">2</div>
+                                <span>"무료 체험" 또는 "Personal Use" 선택</span>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">3</div>
+                                <span>Autodesk 계정 생성 (무료)</span>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">4</div>
+                                <span>설치 파일 다운로드 & 설치</span>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">5</div>
+                                <span>로그인 후 사용 시작!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p><strong>시스템 요구사항:</strong> Windows 10/11 또는 macOS, 8GB RAM 이상</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>Fusion 360</strong>: 전문 CAD 소프트웨어</li>
+                <li><strong>개인 사용자는 무료</strong> (비상업적)</li>
+                <li>Tinkercad보다 <strong>정밀하고 강력</strong></li>
+                <li><strong>설치형</strong> 프로그램 (PC/Mac)</li>
+                <li>autodesk.com에서 <strong>무료 다운로드</strong></li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>설치했는데 어떻게 써?<br><strong>"스케치 → 돌출 → 완성, 이 3단계가 뭐야?"</strong></p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic03/">← 이전: 정확한 치수</a>
+            <a href="../topic05/">다음: CAD 기본 워크플로우 →</a>
+        </nav>
+    </div>
+</body>
+</html>

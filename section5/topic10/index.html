@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>파일 전송 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.9; }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge { display: inline-block; background: #F4D03F; color: #333; padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px; }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 { font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111; padding-bottom: 12px; border-bottom: 2px solid #e0e0e0; }
+        .chat { margin-bottom: 32px; }
+        .q { background: #fffde7; border-left: 4px solid #F4D03F; padding: 16px 20px; border-radius: 0 12px 12px 0; margin-bottom: 16px; font-weight: 500; color: #827717; }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .highlight { background: #fffde7; padding: 2px 6px; border-radius: 4px; color: #827717; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+
+        /* 전송 방법 카드 */
+        .transfer-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .transfer-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            border: 2px solid #eee;
+            transition: all 0.3s;
+        }
+        .transfer-card:hover {
+            border-color: #F4D03F;
+            transform: translateY(-4px);
+        }
+        .transfer-card .icon { font-size: 3rem; margin-bottom: 12px; }
+        .transfer-card h5 { margin-bottom: 8px; }
+        .transfer-card p { font-size: 0.85rem; color: #666; margin-bottom: 12px; }
+        .transfer-card .tags { display: flex; justify-content: center; gap: 6px; }
+        .transfer-tag {
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+        }
+        .tag-easy { background: #e8f5e9; color: #2e7d32; }
+        .tag-fast { background: #e3f2fd; color: #1565c0; }
+        .tag-common { background: #fff3e0; color: #e65100; }
+
+        /* 단계 가이드 */
+        .steps-guide {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            color: white;
+        }
+        .steps-guide h4 { text-align: center; margin-bottom: 20px; }
+        .step-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: rgba(255,255,255,0.1);
+            padding: 16px;
+            border-radius: 12px;
+        }
+        .step-item .num {
+            width: 32px;
+            height: 32px;
+            background: #F4D03F;
+            color: #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        /* 비교 테이블 */
+        .compare-table {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            margin: 30px 0;
+            border: 2px solid #eee;
+        }
+        .compare-table table { width: 100%; border-collapse: collapse; }
+        .compare-table th, .compare-table td {
+            padding: 14px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9rem;
+        }
+        .compare-table th { background: #f8f9fa; }
+        .compare-table td:first-child { text-align: left; font-weight: 500; }
+
+        /* 섹션 완료 */
+        .section-complete {
+            background: linear-gradient(135deg, #F4D03F 0%, #d4b435 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 40px 0;
+            color: #333;
+            text-align: center;
+        }
+        .section-complete .emoji { font-size: 4rem; margin-bottom: 16px; }
+        .section-complete h3 { font-size: 1.5rem; margin-bottom: 12px; }
+
+        .summary-box { background: linear-gradient(135deg, #F4D03F 0%, #d4b435 100%); color: #333; border-radius: 16px; padding: 30px; margin: 40px 0; }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; opacity: 0.7; }
+        .insight-box { background: #fffde7; border-left: 4px solid #F4D03F; padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0; }
+        .insight-box h4 { color: #827717; margin-bottom: 8px; }
+        .page-nav { display: flex; justify-content: space-between; margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0; }
+        .page-nav a { color: #666; text-decoration: none; padding: 12px 20px; background: white; border-radius: 8px; border: 1px solid #e0e0e0; }
+        .page-nav a:hover { border-color: #F4D03F; color: #827717; }
+
+        @media (max-width: 600px) {
+            .transfer-cards { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span><a href="../">섹션 5</a><span>/</span><span style="color: #333;">토픽 10</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 5 · 토픽 10</span>
+            <h1>설정 다 했으면 어떻게 프린터로 보내?</h1>
+            <p class="subtitle">SD카드, WiFi, USB 전송 방법</p>
+        </header>
+
+        <section class="conversation">
+            <h2>Part 1: 전송 방법</h2>
+            <div class="chat">
+                <div class="q">G-code를 어떻게 보내?</div>
+                <div class="a">
+                    <p><span class="highlight">3가지 방법</span>이 있어!</p>
+
+                    <div class="transfer-cards">
+                        <div class="transfer-card">
+                            <div class="icon">💾</div>
+                            <h5>SD 카드 / USB</h5>
+                            <p>파일을 저장장치에 복사 후 프린터에 삽입</p>
+                            <div class="tags">
+                                <span class="transfer-tag tag-common">가장 일반적</span>
+                                <span class="transfer-tag tag-easy">안정적</span>
+                            </div>
+                        </div>
+                        <div class="transfer-card">
+                            <div class="icon">📶</div>
+                            <h5>WiFi 전송</h5>
+                            <p>슬라이서에서 직접 무선 전송</p>
+                            <div class="tags">
+                                <span class="transfer-tag tag-fast">편리함</span>
+                            </div>
+                        </div>
+                        <div class="transfer-card">
+                            <div class="icon">🔌</div>
+                            <h5>USB 케이블</h5>
+                            <p>PC와 프린터 직접 연결</p>
+                            <div class="tags">
+                                <span class="transfer-tag tag-common">구형 방식</span>
+                            </div>
+                        </div>
+                        <div class="transfer-card">
+                            <div class="icon">☁️</div>
+                            <h5>클라우드</h5>
+                            <p>OctoPrint, Bambu Cloud 등</p>
+                            <div class="tags">
+                                <span class="transfer-tag tag-fast">원격 가능</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 2: SD 카드 전송</h2>
+            <div class="chat">
+                <div class="q">SD 카드로 어떻게 해?</div>
+                <div class="a">
+                    <div class="steps-guide">
+                        <h4">💾 SD 카드 전송 단계</h4>
+                        <div class="step-items">
+                            <div class="step-item">
+                                <div class="num">1</div>
+                                <span>슬라이서에서 "Save to Disk" 또는 "Export G-code"</span>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">2</div>
+                                <span>SD 카드를 PC에 연결</span>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">3</div>
+                                <span>.gcode 파일을 SD 카드에 복사</span>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">4</div>
+                                <span>SD 카드를 프린터에 삽입</span>
+                            </div>
+                            <div class="step-item">
+                                <div class="num">5</div>
+                                <span>프린터 화면에서 파일 선택 → 출력!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="insight-box">
+                        <h4">⚠️ 주의</h4>
+                        <p><strong>파일명은 영문으로!</strong> 한글은 인식 안 될 수 있어.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="conversation">
+            <h2>Part 3: 방법 비교</h2>
+            <div class="chat">
+                <div class="q">뭐가 제일 좋아?</div>
+                <div class="a">
+                    <div class="compare-table">
+                        <table>
+                            <tr>
+                                <th>방법</th>
+                                <th>편의성</th>
+                                <th>안정성</th>
+                                <th>지원</th>
+                            </tr>
+                            <tr>
+                                <td>SD 카드</td>
+                                <td>⭐⭐</td>
+                                <td>⭐⭐⭐</td>
+                                <td>거의 모두</td>
+                            </tr>
+                            <tr>
+                                <td>WiFi</td>
+                                <td>⭐⭐⭐</td>
+                                <td>⭐⭐</td>
+                                <td>최신 기종</td>
+                            </tr>
+                            <tr>
+                                <td>USB 케이블</td>
+                                <td>⭐</td>
+                                <td>⭐⭐</td>
+                                <td>대부분</td>
+                            </tr>
+                            <tr>
+                                <td>클라우드</td>
+                                <td>⭐⭐⭐</td>
+                                <td>⭐⭐⭐</td>
+                                <td>일부</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <p><span class="key-point">입문자는 SD 카드</span>로 시작!<br>
+                    가장 안정적이고 모든 프린터에서 동작해.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li>전송 방법: <strong>SD카드, WiFi, USB, 클라우드</strong></li>
+                <li>입문자: <strong>SD 카드</strong> 권장 (안정적)</li>
+                <li><strong>파일명 영문</strong>으로 (한글 X)</li>
+                <li>WiFi 프린터: <strong>직접 전송</strong> 가능</li>
+                <li>저장 형식: <strong>.gcode</strong></li>
+            </ul>
+        </div>
+
+        <div class="section-complete">
+            <div class="emoji">🎉</div>
+            <h3>섹션 5 완료!</h3>
+            <p>이제 슬라이서를 완전히 마스터했어!<br>다음 섹션에서는 "첫 출력 가이드"를 배울 거야!</p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic09/">← 이전: 프리뷰 분석</a>
+            <a href="../../section6/">다음 섹션: 첫 출력 →</a>
+        </nav>
+    </div>
+</body>
+</html>
