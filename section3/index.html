@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>섹션 3: 파일은 어디서 구해? - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.8; }
+        .container { max-width: 900px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; }
+        .nav a { color: #666; text-decoration: none; font-size: 0.9rem; }
+        .nav a:hover { color: #333; }
+        .header { margin-bottom: 50px; text-align: center; }
+        .header .section-badge { display: inline-block; background: #45B7D1; color: white; padding: 6px 16px; border-radius: 20px; font-size: 0.85rem; margin-bottom: 16px; }
+        .header h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 16px; color: #111; }
+        .header p { font-size: 1.1rem; color: #666; }
+        .topic-list { list-style: none; }
+        .topic-item { background: white; border-radius: 12px; margin-bottom: 16px; border: 1px solid #eee; transition: all 0.2s ease; }
+        .topic-item:hover { transform: translateX(8px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); border-color: #45B7D1; }
+        .topic-item a { display: flex; align-items: center; padding: 24px; text-decoration: none; color: inherit; }
+        .topic-number { width: 40px; height: 40px; background: #f0f0f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #666; margin-right: 20px; flex-shrink: 0; }
+        .topic-item:hover .topic-number { background: #45B7D1; color: white; }
+        .topic-content h3 { font-size: 1.1rem; font-weight: 600; color: #111; margin-bottom: 4px; }
+        .topic-content p { font-size: 0.9rem; color: #666; }
+        .topic-arrow { margin-left: auto; color: #ccc; font-size: 1.2rem; }
+        .topic-item:hover .topic-arrow { color: #45B7D1; }
+        .intro-box { background: linear-gradient(135deg, #45B7D1 0%, #3a9bb5 100%); color: white; border-radius: 16px; padding: 30px; margin-bottom: 40px; }
+        .intro-box h2 { font-size: 1.2rem; margin-bottom: 12px; }
+        .intro-box p { font-size: 0.95rem; opacity: 0.95; }
+        .footer { text-align: center; padding: 40px 0; color: #999; font-size: 0.9rem; }
+        .coming-soon { opacity: 0.5; pointer-events: none; }
+        .coming-soon::after { content: ' (준비중)'; color: #999; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav"><a href="../">&larr; 전체 커리큘럼으로 돌아가기</a></nav>
+        <header class="header">
+            <span class="section-badge">섹션 3</span>
+            <h1>📥 파일은 어디서 구해?</h1>
+            <p>만들기 전에 다운받아서 써봐</p>
+        </header>
+        <div class="intro-box">
+            <h2>이 섹션에서 배우는 것</h2>
+            <p>3D 모델 파일을 구하는 방법을 배웁니다.<br>무료 모델 사이트, STL 파일의 정체, AI 모델링까지!</p>
+        </div>
+        <ul class="topic-list">
+            <li class="topic-item coming-soon"><a href="./topic01/"><div class="topic-number">01</div><div class="topic-content"><h3>남들이 만든 거 그냥 다운받아서 출력하면 되는 거야?</h3><p>Thingiverse, Printables 소개</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic02/"><div class="topic-number">02</div><div class="topic-content"><h3>무료 모델이 100만 개? 뭐든 다 있다고?</h3><p>무료 모델 사이트 탐색법</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic03/"><div class="topic-number">03</div><div class="topic-content"><h3>다운받았는데 .STL이 뭐야? 이걸로 바로 출력해?</h3><p>STL 파일의 정체</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic04/"><div class="topic-number">04</div><div class="topic-content"><h3>같은 파일인데 왜 어떤 건 출력 잘 되고 어떤 건 망해?</h3><p>모델 퀄리티 차이</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic05/"><div class="topic-number">05</div><div class="topic-content"><h3>"리믹스"가 뭐야? 남의 모델을 수정해도 돼?</h3><p>오픈소스 문화와 라이선스</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic06/"><div class="topic-number">06</div><div class="topic-content"><h3>내가 원하는 게 없으면? 직접 만들어야 해?</h3><p>커스텀 모델링의 필요성</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic07/"><div class="topic-number">07</div><div class="topic-content"><h3>AI한테 "컵홀더 만들어줘" 하면 진짜 만들어줘?</h3><p>AI 3D 모델링 현황 (2025)</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic08/"><div class="topic-number">08</div><div class="topic-content"><h3>3D 스캔으로 실물을 복사할 수 있다고?</h3><p>포토그래메트리, 3D 스캐너</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic09/"><div class="topic-number">09</div><div class="topic-content"><h3>게임 캐릭터를 3D 프린팅해도 돼? 저작권은?</h3><p>팬메이드와 법적 이슈</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic10/"><div class="topic-number">10</div><div class="topic-content"><h3>유료 모델은 뭐가 달라? 돈 주고 살 가치 있어?</h3><p>유료 모델 마켓플레이스</p></div><span class="topic-arrow">→</span></a></li>
+        </ul>
+        <footer class="footer"><a href="../section2/">← 섹션 2</a> · <a href="../section4/">섹션 4 →</a></footer>
+    </div>
+</body>
+</html>

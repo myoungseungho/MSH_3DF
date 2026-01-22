@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>섹션 4: 직접 설계하기 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.8; }
+        .container { max-width: 900px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; }
+        .nav a { color: #666; text-decoration: none; font-size: 0.9rem; }
+        .nav a:hover { color: #333; }
+        .header { margin-bottom: 50px; text-align: center; }
+        .header .section-badge { display: inline-block; background: #96CEB4; color: white; padding: 6px 16px; border-radius: 20px; font-size: 0.85rem; margin-bottom: 16px; }
+        .header h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 16px; color: #111; }
+        .header p { font-size: 1.1rem; color: #666; }
+        .topic-list { list-style: none; }
+        .topic-item { background: white; border-radius: 12px; margin-bottom: 16px; border: 1px solid #eee; transition: all 0.2s ease; }
+        .topic-item:hover { transform: translateX(8px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); border-color: #96CEB4; }
+        .topic-item a { display: flex; align-items: center; padding: 24px; text-decoration: none; color: inherit; }
+        .topic-number { width: 40px; height: 40px; background: #f0f0f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #666; margin-right: 20px; flex-shrink: 0; }
+        .topic-item:hover .topic-number { background: #96CEB4; color: white; }
+        .topic-content h3 { font-size: 1.1rem; font-weight: 600; color: #111; margin-bottom: 4px; }
+        .topic-content p { font-size: 0.9rem; color: #666; }
+        .topic-arrow { margin-left: auto; color: #ccc; font-size: 1.2rem; }
+        .topic-item:hover .topic-arrow { color: #96CEB4; }
+        .intro-box { background: linear-gradient(135deg, #96CEB4 0%, #7ab89e 100%); color: white; border-radius: 16px; padding: 30px; margin-bottom: 40px; }
+        .intro-box h2 { font-size: 1.2rem; margin-bottom: 12px; }
+        .intro-box p { font-size: 0.95rem; opacity: 0.95; }
+        .footer { text-align: center; padding: 40px 0; color: #999; font-size: 0.9rem; }
+        .coming-soon { opacity: 0.5; pointer-events: none; }
+        .coming-soon::after { content: ' (준비중)'; color: #999; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav"><a href="../">&larr; 전체 커리큘럼으로 돌아가기</a></nav>
+        <header class="header">
+            <span class="section-badge">섹션 4</span>
+            <h1>✏️ 직접 설계하기</h1>
+            <p>남의 거 말고 내 거 만들기</p>
+        </header>
+        <div class="intro-box">
+            <h2>이 섹션에서 배우는 것</h2>
+            <p>3D 모델링의 기초를 배웁니다.<br>Tinkercad, Fusion 360으로 원하는 물건을 직접 설계해보세요!</p>
+        </div>
+        <ul class="topic-list">
+            <li class="topic-item coming-soon"><a href="./topic01/"><div class="topic-number">01</div><div class="topic-content"><h3>레고 조립할 줄 알면 3D 모델링 할 수 있다고?</h3><p>Tinkercad 입문</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic02/"><div class="topic-number">02</div><div class="topic-content"><h3>네모 + 원기둥 + 구 = 거의 모든 것?</h3><p>기본 도형 조합의 힘</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic03/"><div class="topic-number">03</div><div class="topic-content"><h3>"이 구멍 지름 5mm로 해줘" - 정확한 치수가 중요한 이유</h3><p>파라메트릭 설계 개념</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic04/"><div class="topic-number">04</div><div class="topic-content"><h3>Fusion 360이 무료라고? 전문가용인데?</h3><p>Fusion 360 개인용 라이선스</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic05/"><div class="topic-number">05</div><div class="topic-content"><h3>"스케치 → 돌출 → 완성" 이 3단계면 웬만한 건 다 돼</h3><p>CAD 기본 워크플로우</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic06/"><div class="topic-number">06</div><div class="topic-content"><h3>내 책상 폭이 73cm인데, 딱 맞는 선반을 설계하고 싶어</h3><p>실측 → 설계 → 출력 실습</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic07/"><div class="topic-number">07</div><div class="topic-content"><h3>벽 두께가 너무 얇으면 왜 출력이 안 돼?</h3><p>출력 가능한 설계의 제약</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic08/"><div class="topic-number">08</div><div class="topic-content"><h3>경사가 45도 넘으면 무너진다고?</h3><p>오버행과 서포트 설계</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic09/"><div class="topic-number">09</div><div class="topic-content"><h3>설계 끝났는데 STL로 어떻게 내보내?</h3><p>Export 설정과 메쉬 품질</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic10/"><div class="topic-number">10</div><div class="topic-content"><h3>내가 만든 모델을 공유하고 싶어!</h3><p>업로드와 커뮤니티 참여</p></div><span class="topic-arrow">→</span></a></li>
+        </ul>
+        <footer class="footer"><a href="../section3/">← 섹션 3</a> · <a href="../section5/">섹션 5 →</a></footer>
+    </div>
+</body>
+</html>

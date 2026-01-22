@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 프린터 완전 정복 - 초보자를 위한 학습 가이드</title>
+
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="3D 프린터 완전 초보자를 위한 학습 가이드. 원리부터 실전 출력까지, 스캐폴딩 방식으로 쉽게 배우는 3D 프린팅.">
+    <meta name="keywords" content="3D프린터, 3D프린팅, FDM, 레진프린터, 슬라이서, Cura, 필라멘트, 입문, 초보자, 학습">
+    <meta name="author" content="MSH">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="3D 프린터 완전 정복 - 초보자 학습 가이드">
+    <meta property="og:description" content="3D 프린터 완전 초보자를 위한 학습 가이드. 원리부터 실전까지.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://myoungseungho.github.io/MSH_3DF/">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #fafafa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #111;
+        }
+
+        .header h1 .emoji {
+            font-size: 2.8rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            font-size: 0.95rem;
+            color: #888;
+        }
+
+        .level-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 16px;
+        }
+
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 32px;
+            color: #111;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e0e0e0;
+        }
+
+        /* 카테고리 카드 그리드 */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border: 1px solid #eee;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+
+        .category-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+            border-color: #ddd;
+        }
+
+        /* 섹션별 색상 */
+        .category-card.basics {
+            border-top: 4px solid #FF6B6B;
+        }
+        .category-card.types {
+            border-top: 4px solid #4ECDC4;
+        }
+        .category-card.files {
+            border-top: 4px solid #45B7D1;
+        }
+        .category-card.modeling {
+            border-top: 4px solid #96CEB4;
+        }
+        .category-card.slicer {
+            border-top: 4px solid #FFEAA7;
+        }
+        .category-card.first-print {
+            border-top: 4px solid #DDA0DD;
+        }
+        .category-card.advanced {
+            border-top: 4px solid #778BEB;
+        }
+
+        .category-icon {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+
+        .category-number {
+            display: inline-block;
+            background: #f0f0f0;
+            color: #666;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .category-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #111;
+        }
+
+        .category-desc {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .category-items {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .category-items li {
+            padding: 8px 0;
+            border-top: 1px solid #f0f0f0;
+            font-size: 0.9rem;
+            color: #444;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .category-items li::before {
+            content: '→';
+            color: #999;
+        }
+
+        .category-count {
+            display: inline-block;
+            background: #f0f0f0;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 16px;
+        }
+
+        /* 인트로 박스 */
+        .intro-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 50px;
+            text-align: center;
+        }
+
+        .intro-box h2 {
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+
+        .intro-box p {
+            font-size: 1rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto 20px;
+        }
+
+        .intro-box .target-level {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .intro-box .level-item {
+            text-align: center;
+        }
+
+        .intro-box .level-item .label {
+            font-size: 0.85rem;
+            opacity: 0.8;
+            margin-bottom: 4px;
+        }
+
+        .intro-box .level-item .value {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            color: #999;
+            font-size: 0.9rem;
+        }
+
+        .footer a {
+            color: #666;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* 진행률 */
+        .progress-section {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 40px;
+            border: 1px solid #eee;
+        }
+
+        .progress-section h3 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: #333;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><span class="emoji">🖨️</span> 3D 프린터 완전 정복</h1>
+            <p>아무것도 몰라도 OK! 초보자를 위한 단계별 학습 가이드</p>
+            <p class="subtitle">스캐폴딩 방식 | 높은 입도 | 대화형 Q&A</p>
+            <div class="level-badge">목표: Lv.1 → Lv.5~6 (혼자서 설계 + 출력 가능)</div>
+        </header>
+
+        <div class="intro-box">
+            <h2>이 커리큘럼을 완료하면?</h2>
+            <p>
+                보급형 3D 프린터로 생활용품, 취미용품, 간단한 맞춤 부품을<br>
+                <strong>직접 설계하고 출력</strong>할 수 있는 수준이 됩니다.
+            </p>
+            <div class="target-level">
+                <div class="level-item">
+                    <div class="label">시작 비용</div>
+                    <div class="value">20~35만원</div>
+                </div>
+                <div class="level-item">
+                    <div class="label">총 주제</div>
+                    <div class="value">70개</div>
+                </div>
+                <div class="level-item">
+                    <div class="label">목표 레벨</div>
+                    <div class="value">Lv.5~6</div>
+                </div>
+            </div>
+        </div>
+
+        <section class="section">
+            <h2 class="section-title">학습 섹션</h2>
+
+            <div class="category-grid">
+                <!-- 섹션 1 -->
+                <a href="./section1/" class="category-card basics">
+                    <div class="category-number">1</div>
+                    <div class="category-icon">🤔</div>
+                    <h3 class="category-title">도대체 3D 프린터가 뭔데?</h3>
+                    <p class="category-desc">원리를 모르면 시작도 못 해</p>
+                    <ul class="category-items">
+                        <li>플라스틱 실을 녹여서 쌓으면 진짜 뭐든 만들 수 있어?</li>
+                        <li>0.2mm 두께로 1000번 쌓으면 20cm가 된다고?</li>
+                        <li>공중에 떠 있는 부분은 어떻게 쌓아?</li>
+                        <li>첫 층이 안 붙으면 10시간 출력이 다 망한다고?</li>
+                    </ul>
+                    <span class="category-count">10개 주제</span>
+                </a>
+
+                <!-- 섹션 2 -->
+                <a href="./section2/" class="category-card types">
+                    <div class="category-number">2</div>
+                    <div class="category-icon">🛒</div>
+                    <h3 class="category-title">종류 - 뭘 사야 해?</h3>
+                    <p class="category-desc">지갑 열기 전에 알아야 할 것</p>
+                    <ul class="category-items">
+                        <li>15만원짜리 vs 1500만원짜리, 뭐가 다른 거야?</li>
+                        <li>레진 프린터는 액체를 자외선으로 굳힌다고?</li>
+                        <li>2025년 지금, 입문자는 뭘 사야 후회 안 해?</li>
+                        <li>"밤부랩"이 요즘 대세라던데, 왜?</li>
+                    </ul>
+                    <span class="category-count">10개 주제</span>
+                </a>
+
+                <!-- 섹션 3 -->
+                <a href="./section3/" class="category-card files">
+                    <div class="category-number">3</div>
+                    <div class="category-icon">📥</div>
+                    <h3 class="category-title">파일은 어디서 구해?</h3>
+                    <p class="category-desc">만들기 전에 다운받아서 써봐</p>
+                    <ul class="category-items">
+                        <li>남들이 만든 거 그냥 다운받아서 출력하면 되는 거야?</li>
+                        <li>무료 모델이 100만 개? 뭐든 다 있다고?</li>
+                        <li>AI한테 "컵홀더 만들어줘" 하면 진짜 만들어줘?</li>
+                        <li>게임 캐릭터를 3D 프린팅해도 돼? 저작권은?</li>
+                    </ul>
+                    <span class="category-count">10개 주제</span>
+                </a>
+
+                <!-- 섹션 4 -->
+                <a href="./section4/" class="category-card modeling">
+                    <div class="category-number">4</div>
+                    <div class="category-icon">✏️</div>
+                    <h3 class="category-title">직접 설계하기</h3>
+                    <p class="category-desc">남의 거 말고 내 거 만들기</p>
+                    <ul class="category-items">
+                        <li>레고 조립할 줄 알면 3D 모델링 할 수 있다고?</li>
+                        <li>Fusion 360이 무료라고? 전문가용인데?</li>
+                        <li>벽 두께가 너무 얇으면 왜 출력이 안 돼?</li>
+                        <li>내 책상 폭이 73cm인데, 딱 맞는 선반을 설계하고 싶어</li>
+                    </ul>
+                    <span class="category-count">10개 주제</span>
+                </a>
+
+                <!-- 섹션 5 -->
+                <a href="./section5/" class="category-card slicer">
+                    <div class="category-number">5</div>
+                    <div class="category-icon">🍞</div>
+                    <h3 class="category-title">슬라이서</h3>
+                    <p class="category-desc">프린터에게 명령 내리는 법</p>
+                    <ul class="category-items">
+                        <li>STL 파일을 프린터에 바로 넣으면 왜 안 돼?</li>
+                        <li>빵을 얇게 써는 것처럼 3D 모델을 자른다고?</li>
+                        <li>"예상 시간: 4시간 32분" - 이거 줄일 수 있어?</li>
+                        <li>첫 층에 "치마"를 두르는 이유가 뭐야?</li>
+                    </ul>
+                    <span class="category-count">10개 주제</span>
+                </a>
+
+                <!-- 섹션 6 -->
+                <a href="./section6/" class="category-card first-print">
+                    <div class="category-number">6</div>
+                    <div class="category-icon">🎉</div>
+                    <h3 class="category-title">첫 출력!</h3>
+                    <p class="category-desc">드디어 실전, 실패해도 괜찮아</p>
+                    <ul class="category-items">
+                        <li>박스 열었다! 뭐부터 해야 해?</li>
+                        <li>"Benchy"가 뭔데 다들 이걸 먼저 뽑아?</li>
+                        <li>4시간 기다렸는데 실패했어... 왜?</li>
+                        <li>실이 늘어지면서 거미줄처럼 됐어!</li>
+                    </ul>
+                    <span class="category-count">10개 주제</span>
+                </a>
+
+                <!-- 섹션 7 -->
+                <a href="./section7/" class="category-card advanced">
+                    <div class="category-number">7</div>
+                    <div class="category-icon">🚀</div>
+                    <h3 class="category-title">더 잘하고 싶어</h3>
+                    <p class="category-desc">이제 좀 욕심 내볼까</p>
+                    <ul class="category-items">
+                        <li>같은 프린터인데 왜 어떤 사람은 더 잘 뽑아?</li>
+                        <li>여러 색깔을 한 번에 출력하는 방법이 있대</li>
+                        <li>출력 속도를 2배로 올릴 수 있다고?</li>
+                        <li>레진 프린터도 한번 도전해볼까?</li>
+                    </ul>
+                    <span class="category-count">10개 주제</span>
+                </a>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p>
+                <a href="https://github.com/myoungseungho/MSH_3DF">GitHub</a> ·
+                스캐폴딩 방식 학습 가이드
+            </p>
+        </footer>
+    </div>
+</body>
+</html>

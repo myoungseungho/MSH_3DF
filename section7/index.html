@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>섹션 7: 더 잘하고 싶어 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.8; }
+        .container { max-width: 900px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; }
+        .nav a { color: #666; text-decoration: none; font-size: 0.9rem; }
+        .nav a:hover { color: #333; }
+        .header { margin-bottom: 50px; text-align: center; }
+        .header .section-badge { display: inline-block; background: #778BEB; color: white; padding: 6px 16px; border-radius: 20px; font-size: 0.85rem; margin-bottom: 16px; }
+        .header h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 16px; color: #111; }
+        .header p { font-size: 1.1rem; color: #666; }
+        .topic-list { list-style: none; }
+        .topic-item { background: white; border-radius: 12px; margin-bottom: 16px; border: 1px solid #eee; transition: all 0.2s ease; }
+        .topic-item:hover { transform: translateX(8px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); border-color: #778BEB; }
+        .topic-item a { display: flex; align-items: center; padding: 24px; text-decoration: none; color: inherit; }
+        .topic-number { width: 40px; height: 40px; background: #f0f0f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #666; margin-right: 20px; flex-shrink: 0; }
+        .topic-item:hover .topic-number { background: #778BEB; color: white; }
+        .topic-content h3 { font-size: 1.1rem; font-weight: 600; color: #111; margin-bottom: 4px; }
+        .topic-content p { font-size: 0.9rem; color: #666; }
+        .topic-arrow { margin-left: auto; color: #ccc; font-size: 1.2rem; }
+        .topic-item:hover .topic-arrow { color: #778BEB; }
+        .intro-box { background: linear-gradient(135deg, #778BEB 0%, #6574d4 100%); color: white; border-radius: 16px; padding: 30px; margin-bottom: 40px; }
+        .intro-box h2 { font-size: 1.2rem; margin-bottom: 12px; }
+        .intro-box p { font-size: 0.95rem; opacity: 0.95; }
+        .footer { text-align: center; padding: 40px 0; color: #999; font-size: 0.9rem; }
+        .coming-soon { opacity: 0.5; pointer-events: none; }
+        .coming-soon::after { content: ' (준비중)'; color: #999; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav"><a href="../">&larr; 전체 커리큘럼으로 돌아가기</a></nav>
+        <header class="header">
+            <span class="section-badge">섹션 7</span>
+            <h1>🚀 더 잘하고 싶어</h1>
+            <p>이제 좀 욕심 내볼까</p>
+        </header>
+        <div class="intro-box">
+            <h2>이 섹션에서 배우는 것</h2>
+            <p>중급 스킬을 배웁니다.<br>다양한 재료, 멀티컬러, 속도 최적화, 레진 프린터까지!</p>
+        </div>
+        <ul class="topic-list">
+            <li class="topic-item coming-soon"><a href="./topic01/"><div class="topic-number">01</div><div class="topic-content"><h3>같은 프린터인데 왜 어떤 사람은 더 잘 뽑아?</h3><p>설정 최적화의 차이</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic02/"><div class="topic-number">02</div><div class="topic-content"><h3>PLA 말고 다른 재료도 써보고 싶어</h3><p>PETG, ABS, TPU 특징</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic03/"><div class="topic-number">03</div><div class="topic-content"><h3>유연한 재료로 폰케이스 만들 수 있다고?</h3><p>TPU 출력 노하우</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic04/"><div class="topic-number">04</div><div class="topic-content"><h3>여러 색깔을 한 번에 출력하는 방법이 있대</h3><p>멀티컬러, AMS/MMU</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic05/"><div class="topic-number">05</div><div class="topic-content"><h3>프린터보다 큰 걸 만들고 싶으면?</h3><p>분할 출력과 접착</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic06/"><div class="topic-number">06</div><div class="topic-content"><h3>출력 속도를 2배로 올릴 수 있다고?</h3><p>Klipper, 인풋 셰이퍼</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic07/"><div class="topic-number">07</div><div class="topic-content"><h3>집 밖에서도 출력 상황을 볼 수 있어?</h3><p>OctoPrint, 원격 모니터링</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic08/"><div class="topic-number">08</div><div class="topic-content"><h3>프린터 부품도 프린터로 출력한다고?</h3><p>자가복제와 업그레이드</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic09/"><div class="topic-number">09</div><div class="topic-content"><h3>레진 프린터도 한번 도전해볼까?</h3><p>레진 입문 가이드</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic10/"><div class="topic-number">10</div><div class="topic-content"><h3>이제 뭘 만들어볼까? 아이디어 모음</h3><p>실용적인 프로젝트 추천</p></div><span class="topic-arrow">→</span></a></li>
+        </ul>
+        <footer class="footer"><a href="../section6/">← 섹션 6</a> · <a href="../">전체 커리큘럼 →</a></footer>
+    </div>
+</body>
+</html>

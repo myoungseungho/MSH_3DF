@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>섹션 5: 슬라이서 - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background: #fafafa; color: #333; line-height: 1.8; }
+        .container { max-width: 900px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; }
+        .nav a { color: #666; text-decoration: none; font-size: 0.9rem; }
+        .nav a:hover { color: #333; }
+        .header { margin-bottom: 50px; text-align: center; }
+        .header .section-badge { display: inline-block; background: #F4D03F; color: #333; padding: 6px 16px; border-radius: 20px; font-size: 0.85rem; margin-bottom: 16px; }
+        .header h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 16px; color: #111; }
+        .header p { font-size: 1.1rem; color: #666; }
+        .topic-list { list-style: none; }
+        .topic-item { background: white; border-radius: 12px; margin-bottom: 16px; border: 1px solid #eee; transition: all 0.2s ease; }
+        .topic-item:hover { transform: translateX(8px); box-shadow: 0 4px 12px rgba(0,0,0,0.06); border-color: #F4D03F; }
+        .topic-item a { display: flex; align-items: center; padding: 24px; text-decoration: none; color: inherit; }
+        .topic-number { width: 40px; height: 40px; background: #f0f0f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #666; margin-right: 20px; flex-shrink: 0; }
+        .topic-item:hover .topic-number { background: #F4D03F; color: #333; }
+        .topic-content h3 { font-size: 1.1rem; font-weight: 600; color: #111; margin-bottom: 4px; }
+        .topic-content p { font-size: 0.9rem; color: #666; }
+        .topic-arrow { margin-left: auto; color: #ccc; font-size: 1.2rem; }
+        .topic-item:hover .topic-arrow { color: #F4D03F; }
+        .intro-box { background: linear-gradient(135deg, #F4D03F 0%, #d4b435 100%); color: #333; border-radius: 16px; padding: 30px; margin-bottom: 40px; }
+        .intro-box h2 { font-size: 1.2rem; margin-bottom: 12px; }
+        .intro-box p { font-size: 0.95rem; opacity: 0.9; }
+        .footer { text-align: center; padding: 40px 0; color: #999; font-size: 0.9rem; }
+        .coming-soon { opacity: 0.5; pointer-events: none; }
+        .coming-soon::after { content: ' (준비중)'; color: #999; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav"><a href="../">&larr; 전체 커리큘럼으로 돌아가기</a></nav>
+        <header class="header">
+            <span class="section-badge">섹션 5</span>
+            <h1>🍞 슬라이서</h1>
+            <p>프린터에게 명령 내리는 법</p>
+        </header>
+        <div class="intro-box">
+            <h2>이 섹션에서 배우는 것</h2>
+            <p>슬라이서 소프트웨어 사용법을 배웁니다.<br>STL을 G-code로 변환하고, 최적의 설정을 찾는 방법!</p>
+        </div>
+        <ul class="topic-list">
+            <li class="topic-item coming-soon"><a href="./topic01/"><div class="topic-number">01</div><div class="topic-content"><h3>STL 파일을 프린터에 바로 넣으면 왜 안 돼?</h3><p>슬라이서의 필요성</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic02/"><div class="topic-number">02</div><div class="topic-content"><h3>빵을 얇게 써는 것처럼 3D 모델을 자른다고?</h3><p>슬라이싱의 원리</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic03/"><div class="topic-number">03</div><div class="topic-content"><h3>Cura? PrusaSlicer? 뭘 깔아야 해?</h3><p>슬라이서 종류와 선택</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic04/"><div class="topic-number">04</div><div class="topic-content"><h3>버튼 하나 누르면 알아서 설정해준다고?</h3><p>프리셋과 자동 설정</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic05/"><div class="topic-number">05</div><div class="topic-content"><h3>"예상 시간: 4시간 32분" - 이거 줄일 수 있어?</h3><p>속도 vs 품질 설정</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic06/"><div class="topic-number">06</div><div class="topic-content"><h3>내부를 15%만 채워도 튼튼하다고?</h3><p>인필 설정의 마법</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic07/"><div class="topic-number">07</div><div class="topic-content"><h3>서포트를 어디에 붙일지 내가 정할 수 있어?</h3><p>수동 서포트 배치</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic08/"><div class="topic-number">08</div><div class="topic-content"><h3>첫 층에 "치마"를 두르는 이유가 뭐야?</h3><p>스커트, 브림, 래프트</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic09/"><div class="topic-number">09</div><div class="topic-content"><h3>출력 전에 미리보기로 문제를 발견할 수 있다고?</h3><p>프리뷰 분석 방법</p></div><span class="topic-arrow">→</span></a></li>
+            <li class="topic-item coming-soon"><a href="./topic10/"><div class="topic-number">10</div><div class="topic-content"><h3>설정 다 했으면 어떻게 프린터로 보내?</h3><p>SD카드, WiFi, USB 전송</p></div><span class="topic-arrow">→</span></a></li>
+        </ul>
+        <footer class="footer"><a href="../section4/">← 섹션 4</a> · <a href="../section6/">섹션 6 →</a></footer>
+    </div>
+</body>
+</html>

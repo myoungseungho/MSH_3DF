@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>0.2mm 두께로 1000번 쌓으면 20cm가 된다고? - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #fafafa;
+            color: #333;
+            line-height: 1.9;
+        }
+        .container { max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+        .nav { margin-bottom: 40px; font-size: 0.9rem; }
+        .nav a { color: #666; text-decoration: none; }
+        .nav a:hover { color: #333; }
+        .nav span { color: #ccc; margin: 0 8px; }
+        .header { margin-bottom: 50px; }
+        .header .topic-badge {
+            display: inline-block; background: #FF6B6B; color: white;
+            padding: 4px 12px; border-radius: 12px; font-size: 0.8rem; margin-bottom: 16px;
+        }
+        .header h1 { font-size: 1.9rem; font-weight: 700; margin-bottom: 12px; color: #111; line-height: 1.4; }
+        .header .subtitle { font-size: 1rem; color: #666; }
+
+        .conversation { margin-bottom: 50px; }
+        .conversation h2 {
+            font-size: 1.4rem; font-weight: 600; margin-bottom: 24px; color: #111;
+            padding-bottom: 12px; border-bottom: 2px solid #e0e0e0;
+        }
+        .chat { margin-bottom: 32px; }
+        .q {
+            background: #fff3e0; border-left: 4px solid #ff9800;
+            padding: 16px 20px; border-radius: 0 12px 12px 0;
+            margin-bottom: 16px; font-weight: 500; color: #e65100;
+        }
+        .q::before { content: 'Q. '; font-weight: 700; }
+        .a { border-left: 4px solid #e0e0e0; padding: 16px 20px; }
+        .a p { margin-bottom: 16px; color: #444; }
+        .a p:last-child { margin-bottom: 0; }
+
+        .highlight { background: #e3f2fd; padding: 2px 6px; border-radius: 4px; color: #1565c0; font-weight: 500; }
+        .key-point { background: #fff3e0; padding: 2px 6px; border-radius: 4px; color: #e65100; font-weight: 500; }
+        .red { color: #e53935; font-weight: 600; }
+
+        /* 레이어 높이 인터랙티브 시뮬레이터 */
+        .layer-simulator {
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            color: white;
+        }
+        .layer-simulator h4 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        .simulator-content {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        .sim-column {
+            text-align: center;
+        }
+        .sim-stack {
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            margin-bottom: 16px;
+            min-height: 160px;
+        }
+        .sim-layer {
+            width: 80px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            margin: 1px 0;
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+        .sim-label {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .sim-desc {
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        .sim-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .stat-item {
+            text-align: center;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+        }
+        .stat-item .value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffd700;
+        }
+        .stat-item .label {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 4px;
+        }
+
+        /* 계산기 시각화 */
+        .calculator-visual {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin: 30px 0;
+            border: 1px solid #eee;
+        }
+        .calc-formula {
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+        }
+        .calc-formula .operator {
+            color: #666;
+            margin: 0 12px;
+        }
+        .calc-formula .number {
+            color: #667eea;
+            font-weight: 700;
+        }
+        .calc-formula .result {
+            color: #4CAF50;
+            font-weight: 700;
+        }
+        .calc-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+        .calc-step {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .calc-step .icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+        .calc-step .title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        .calc-step .value {
+            font-size: 1.1rem;
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        /* 시간 비교 차트 */
+        .time-chart {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin: 30px 0;
+            border: 1px solid #eee;
+        }
+        .chart-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .chart-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .chart-label {
+            width: 80px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: right;
+        }
+        .chart-bar-wrap {
+            flex: 1;
+            height: 40px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+        .chart-bar {
+            height: 100%;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: width 1s ease-out;
+        }
+        .chart-bar.fast { background: linear-gradient(90deg, #4CAF50, #8BC34A); }
+        .chart-bar.medium { background: linear-gradient(90deg, #FF9800, #FFC107); }
+        .chart-bar.slow { background: linear-gradient(90deg, #f44336, #E91E63); }
+
+        /* 품질 비교 이미지 시뮬레이션 */
+        .quality-compare {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+        @media (max-width: 600px) {
+            .quality-compare { grid-template-columns: 1fr; }
+        }
+        .quality-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #eee;
+            transition: all 0.3s;
+        }
+        .quality-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .quality-card.recommended {
+            border-color: #4CAF50;
+            background: #f1f8e9;
+        }
+        .quality-preview {
+            width: 100%;
+            height: 120px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        /* CSS로 레이어 줄무늬 표현 */
+        .quality-preview.thick {
+            background: repeating-linear-gradient(
+                0deg,
+                #667eea 0px,
+                #667eea 8px,
+                #5568d8 8px,
+                #5568d8 9px
+            );
+        }
+        .quality-preview.medium {
+            background: repeating-linear-gradient(
+                0deg,
+                #667eea 0px,
+                #667eea 4px,
+                #5568d8 4px,
+                #5568d8 4.5px
+            );
+        }
+        .quality-preview.fine {
+            background: repeating-linear-gradient(
+                0deg,
+                #667eea 0px,
+                #667eea 2px,
+                #5568d8 2px,
+                #5568d8 2.2px
+            );
+        }
+        .quality-card h5 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        .quality-card .specs {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        .quality-card .badge {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            margin-top: 12px;
+        }
+
+        /* 애니메이션 스택 빌드 */
+        .build-animation {
+            background: #1a1a2e;
+            border-radius: 16px;
+            padding: 40px;
+            margin: 30px 0;
+            text-align: center;
+            overflow: hidden;
+        }
+        .build-animation h4 {
+            color: white;
+            margin-bottom: 20px;
+        }
+        .build-container {
+            position: relative;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+        .building-layers {
+            position: relative;
+            width: 150px;
+        }
+        .build-layer {
+            height: 4px;
+            background: #ff6b6b;
+            border-radius: 2px;
+            margin-bottom: 2px;
+            transform: scaleX(0);
+            transform-origin: left;
+            animation: buildLayer 3s ease-out infinite;
+        }
+        .build-layer:nth-child(1) { animation-delay: 0s; }
+        .build-layer:nth-child(2) { animation-delay: 0.1s; }
+        .build-layer:nth-child(3) { animation-delay: 0.2s; }
+        .build-layer:nth-child(4) { animation-delay: 0.3s; }
+        .build-layer:nth-child(5) { animation-delay: 0.4s; }
+        .build-layer:nth-child(6) { animation-delay: 0.5s; }
+        .build-layer:nth-child(7) { animation-delay: 0.6s; }
+        .build-layer:nth-child(8) { animation-delay: 0.7s; }
+        .build-layer:nth-child(9) { animation-delay: 0.8s; }
+        .build-layer:nth-child(10) { animation-delay: 0.9s; }
+        .build-layer:nth-child(11) { animation-delay: 1.0s; }
+        .build-layer:nth-child(12) { animation-delay: 1.1s; }
+        .build-layer:nth-child(13) { animation-delay: 1.2s; }
+        .build-layer:nth-child(14) { animation-delay: 1.3s; }
+        .build-layer:nth-child(15) { animation-delay: 1.4s; }
+        @keyframes buildLayer {
+            0% { transform: scaleX(0); opacity: 0; }
+            10% { transform: scaleX(1); opacity: 1; }
+            90% { transform: scaleX(1); opacity: 1; }
+            100% { transform: scaleX(1); opacity: 0.7; }
+        }
+        .build-counter {
+            color: #ffd700;
+            font-size: 2rem;
+            font-weight: 700;
+            margin-top: 20px;
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border-radius: 16px; padding: 30px; margin: 40px 0;
+        }
+        .summary-box h3 { font-size: 1.2rem; margin-bottom: 16px; }
+        .summary-box ul { list-style: none; padding: 0; }
+        .summary-box li { padding: 8px 0; padding-left: 24px; position: relative; }
+        .summary-box li::before { content: '→'; position: absolute; left: 0; color: rgba(255,255,255,0.7); }
+
+        .insight-box {
+            background: #e8f5e9; border-left: 4px solid #4caf50;
+            padding: 20px; border-radius: 0 12px 12px 0; margin: 20px 0;
+        }
+        .insight-box.warning { background: #fff3e0; border-left-color: #ff9800; }
+        .insight-box h4 { color: #2e7d32; margin-bottom: 8px; font-size: 0.95rem; }
+        .insight-box.warning h4 { color: #e65100; }
+        .insight-box p { color: #444; font-size: 0.95rem; }
+
+        .page-nav {
+            display: flex; justify-content: space-between;
+            margin-top: 60px; padding-top: 30px; border-top: 1px solid #e0e0e0;
+        }
+        .page-nav a {
+            color: #666; text-decoration: none; padding: 12px 20px;
+            background: white; border-radius: 8px; border: 1px solid #e0e0e0; transition: all 0.2s;
+        }
+        .page-nav a:hover { border-color: #FF6B6B; color: #FF6B6B; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a><span>/</span>
+            <a href="../">섹션 1</a><span>/</span>
+            <span style="color: #333;">토픽 03</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 1 · 토픽 03</span>
+            <h1>0.2mm 두께로 1000번 쌓으면 20cm가 된다고?</h1>
+            <p class="subtitle">레이어(Layer)의 개념 - 얇을수록 정밀해지는 이유</p>
+        </header>
+
+        <!-- Part 1: 레이어란? -->
+        <section class="conversation">
+            <h2>Part 1: 레이어가 뭐야?</h2>
+
+            <div class="chat">
+                <div class="q">레이어(Layer)가 대체 뭐야?</div>
+                <div class="a">
+                    <p><span class="highlight">레이어 = 한 층</span>이야. 3D 프린터는 이 "층"을 아래서부터 위로 쌓아 올려.</p>
+                    <p>케이크 시트를 쌓아서 케이크를 만드는 것처럼!</p>
+
+                    <!-- 빌드 애니메이션 -->
+                    <div class="build-animation">
+                        <h4>🏗️ 레이어가 쌓이는 과정 (실시간)</h4>
+                        <div class="build-container">
+                            <div class="building-layers">
+                                <div class="build-layer" style="width: 150px;"></div>
+                                <div class="build-layer" style="width: 145px;"></div>
+                                <div class="build-layer" style="width: 140px;"></div>
+                                <div class="build-layer" style="width: 135px;"></div>
+                                <div class="build-layer" style="width: 130px;"></div>
+                                <div class="build-layer" style="width: 125px;"></div>
+                                <div class="build-layer" style="width: 120px;"></div>
+                                <div class="build-layer" style="width: 115px;"></div>
+                                <div class="build-layer" style="width: 110px;"></div>
+                                <div class="build-layer" style="width: 105px;"></div>
+                                <div class="build-layer" style="width: 100px;"></div>
+                                <div class="build-layer" style="width: 95px;"></div>
+                                <div class="build-layer" style="width: 90px;"></div>
+                                <div class="build-layer" style="width: 85px;"></div>
+                                <div class="build-layer" style="width: 80px;"></div>
+                            </div>
+                        </div>
+                        <div class="build-counter">한 층 → 두 층 → 세 층 → ... → 물체 완성!</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat">
+                <div class="q">그래서 0.2mm가 뭔데?</div>
+                <div class="a">
+                    <p>0.2mm는 <span class="key-point">한 층의 두께</span>야.</p>
+                    <p>머리카락 두께가 약 0.07mm니까, <span class="red">머리카락 3개 정도</span>를 쌓은 높이!</p>
+
+                    <div class="calculator-visual">
+                        <h4 style="text-align: center; margin-bottom: 20px;">📐 레이어 계산법</h4>
+
+                        <div class="calc-formula">
+                            <span class="number">0.2mm</span>
+                            <span class="operator">×</span>
+                            <span class="number">1000층</span>
+                            <span class="operator">=</span>
+                            <span class="result">200mm = 20cm</span>
+                        </div>
+
+                        <div class="calc-steps">
+                            <div class="calc-step">
+                                <div class="icon">📏</div>
+                                <div class="title">레이어 높이</div>
+                                <div class="value">0.2mm</div>
+                            </div>
+                            <div class="calc-step">
+                                <div class="icon">🔢</div>
+                                <div class="title">총 레이어 수</div>
+                                <div class="value">1,000층</div>
+                            </div>
+                            <div class="calc-step">
+                                <div class="icon">📦</div>
+                                <div class="title">완성 높이</div>
+                                <div class="value">20cm</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 2: 레이어 높이 비교 -->
+        <section class="conversation">
+            <h2>Part 2: 레이어 높이에 따른 차이</h2>
+
+            <div class="chat">
+                <div class="q">0.1mm, 0.2mm, 0.3mm 중에 뭐가 좋아?</div>
+                <div class="a">
+                    <p>각각 장단점이 있어! 시각적으로 비교해볼게.</p>
+
+                    <!-- 레이어 시뮬레이터 -->
+                    <div class="layer-simulator">
+                        <h4>🔍 레이어 높이 비교 시뮬레이터</h4>
+                        <div class="simulator-content">
+                            <div class="sim-column">
+                                <div class="sim-stack">
+                                    <div class="sim-layer" style="height: 8px;"></div>
+                                    <div class="sim-layer" style="height: 8px;"></div>
+                                    <div class="sim-layer" style="height: 8px;"></div>
+                                    <div class="sim-layer" style="height: 8px;"></div>
+                                    <div class="sim-layer" style="height: 8px;"></div>
+                                </div>
+                                <div class="sim-label">0.3mm</div>
+                                <div class="sim-desc">빠름, 거친 표면</div>
+                            </div>
+                            <div class="sim-column">
+                                <div class="sim-stack">
+                                    <div class="sim-layer" style="height: 5px;"></div>
+                                    <div class="sim-layer" style="height: 5px;"></div>
+                                    <div class="sim-layer" style="height: 5px;"></div>
+                                    <div class="sim-layer" style="height: 5px;"></div>
+                                    <div class="sim-layer" style="height: 5px;"></div>
+                                    <div class="sim-layer" style="height: 5px;"></div>
+                                    <div class="sim-layer" style="height: 5px;"></div>
+                                    <div class="sim-layer" style="height: 5px;"></div>
+                                </div>
+                                <div class="sim-label">0.2mm</div>
+                                <div class="sim-desc">기본, 균형</div>
+                            </div>
+                            <div class="sim-column">
+                                <div class="sim-stack">
+                                    <div class="sim-layer" style="height: 3px;"></div>
+                                    <div class="sim-layer" style="height: 3px;"></div>
+                                    <div class="sim-layer" style="height: 3px;"></div>
+                                    <div class="sim-layer" style="height: 3px;"></div>
+                                    <div class="sim-layer" style="height: 3px;"></div>
+                                    <div class="sim-layer" style="height: 3px;"></div>
+                                    <div class="sim-layer" style="height: 3px;"></div>
+                                    <div class="sim-layer" style="height: 3px;"></div>
+                                    <div class="sim-layer" style="height: 3px;"></div>
+                                    <div class="sim-layer" style="height: 3px;"></div>
+                                    <div class="sim-layer" style="height: 3px;"></div>
+                                    <div class="sim-layer" style="height: 3px;"></div>
+                                    <div class="sim-layer" style="height: 3px;"></div>
+                                </div>
+                                <div class="sim-label">0.1mm</div>
+                                <div class="sim-desc">느림, 매끈한 표면</div>
+                            </div>
+                        </div>
+                        <div class="sim-stats">
+                            <div class="stat-item">
+                                <div class="value">5cm 물체 기준</div>
+                                <div class="label">높이</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="value">167~500층</div>
+                                <div class="label">레이어 수 범위</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="value">1~3시간</div>
+                                <div class="label">시간 범위</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat">
+                <div class="q">시간 차이가 얼마나 나?</div>
+                <div class="a">
+                    <p><span class="red">엄청나!</span> 같은 물체를 출력할 때:</p>
+
+                    <div class="time-chart">
+                        <h4 style="text-align: center; margin-bottom: 20px;">⏱️ 같은 5cm 물체 출력 시간 비교</h4>
+                        <div class="chart-bars">
+                            <div class="chart-row">
+                                <div class="chart-label">0.3mm</div>
+                                <div class="chart-bar-wrap">
+                                    <div class="chart-bar fast" style="width: 33%;">~1시간</div>
+                                </div>
+                            </div>
+                            <div class="chart-row">
+                                <div class="chart-label">0.2mm</div>
+                                <div class="chart-bar-wrap">
+                                    <div class="chart-bar medium" style="width: 50%;">~1.5시간</div>
+                                </div>
+                            </div>
+                            <div class="chart-row">
+                                <div class="chart-label">0.1mm</div>
+                                <div class="chart-bar-wrap">
+                                    <div class="chart-bar slow" style="width: 100%;">~3시간</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>레이어가 얇을수록 → 층 수가 많아지고 → 시간이 오래 걸려!</p>
+
+                    <div class="insight-box warning">
+                        <h4>⚠️ 트레이드오프 (Trade-off)</h4>
+                        <p>
+                            <strong>얇은 레이어 (0.1mm)</strong><br>
+                            ✅ 장점: 매끈한 표면, 디테일 살림<br>
+                            ❌ 단점: 시간 3배, 재료 비슷<br><br>
+
+                            <strong>두꺼운 레이어 (0.3mm)</strong><br>
+                            ✅ 장점: 빠름, 프로토타입에 적합<br>
+                            ❌ 단점: 층이 눈에 보임
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 3: 품질 비교 -->
+        <section class="conversation">
+            <h2>Part 3: 실제로 어떻게 보여?</h2>
+
+            <div class="chat">
+                <div class="q">표면이 실제로 어떻게 다르게 보여?</div>
+                <div class="a">
+                    <p>레이어 높이에 따라 표면 질감이 확연히 달라져!</p>
+
+                    <div class="quality-compare">
+                        <div class="quality-card">
+                            <div class="quality-preview thick"></div>
+                            <h5>0.3mm (거침)</h5>
+                            <div class="specs">
+                                층이 확실히 보임<br>
+                                프로토타입용
+                            </div>
+                        </div>
+                        <div class="quality-card recommended">
+                            <div class="quality-preview medium"></div>
+                            <h5>0.2mm (기본)</h5>
+                            <div class="specs">
+                                적당한 균형<br>
+                                대부분의 용도에 적합
+                            </div>
+                            <span class="badge">추천!</span>
+                        </div>
+                        <div class="quality-card">
+                            <div class="quality-preview fine"></div>
+                            <h5>0.1mm (매끈)</h5>
+                            <div class="specs">
+                                거의 안 보임<br>
+                                피규어, 디테일용
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>위의 줄무늬가 실제 출력물 표면에 보이는 "층 자국"이야.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 4: 언제 뭘 쓰지? -->
+        <section class="conversation">
+            <h2>Part 4: 언제 뭘 써야 해?</h2>
+
+            <div class="chat">
+                <div class="q">상황별로 뭘 선택해야 해?</div>
+                <div class="a">
+                    <table style="width: 100%; border-collapse: collapse; margin: 20px 0; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                        <tr style="background: #f8f8f8;">
+                            <th style="padding: 14px; text-align: left;">상황</th>
+                            <th style="padding: 14px; text-align: left;">추천</th>
+                            <th style="padding: 14px; text-align: left;">이유</th>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #eee;">
+                            <td style="padding: 14px;">🧪 시제품, 테스트</td>
+                            <td style="padding: 14px;"><strong>0.3mm</strong></td>
+                            <td style="padding: 14px;">빨리 확인하고 수정</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #eee;">
+                            <td style="padding: 14px;">📦 일반 용도</td>
+                            <td style="padding: 14px;"><strong>0.2mm</strong></td>
+                            <td style="padding: 14px;">품질/시간 균형</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #eee;">
+                            <td style="padding: 14px;">🎨 피규어, 디테일</td>
+                            <td style="padding: 14px;"><strong>0.1mm</strong></td>
+                            <td style="padding: 14px;">매끈한 표면 필요</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 14px;">⚙️ 기능성 부품</td>
+                            <td style="padding: 14px;"><strong>0.2mm</strong></td>
+                            <td style="padding: 14px;">강도와 품질 균형</td>
+                        </tr>
+                    </table>
+
+                    <div class="insight-box">
+                        <h4>💡 초보자 팁</h4>
+                        <p>
+                            처음엔 무조건 <strong>0.2mm</strong>로 시작해!<br>
+                            대부분의 슬라이서가 0.2mm를 기본값으로 설정해 놓는 데는 이유가 있어.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 핵심 정리 -->
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>레이어</strong> = 3D 프린터가 쌓는 한 층의 두께</li>
+                <li><strong>일반적인 범위</strong>: 0.1mm ~ 0.3mm (머리카락 1~4개 두께)</li>
+                <li><strong>트레이드오프</strong>: 얇을수록 매끈하지만, 시간이 오래 걸림</li>
+                <li><strong>0.2mm</strong>가 가장 많이 쓰이는 "골디락스 존"</li>
+                <li>5cm 높이 물체 = 0.2mm 기준 약 250층</li>
+            </ul>
+        </div>
+
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>
+                레이어가 쌓여서 물건이 된다는 건 알겠어. 그런데...<br>
+                <strong>"컴퓨터 파일이 어떻게 실제 물건이 돼?"</strong><br>
+                → 다음 토픽에서 STL 파일과 G-code의 비밀을 파헤쳐볼게!
+            </p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../topic02/">← 이전: 3D 프린터는 뭘 뿌려?</a>
+            <a href="../topic04/">다음: 파일이 물건이 돼? →</a>
+        </nav>
+    </div>
+</body>
+</html>

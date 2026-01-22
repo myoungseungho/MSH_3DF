@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>플라스틱 실을 녹여서 쌓으면 진짜 뭐든 만들 수 있어? - 3D 프린터 완전 정복</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #fafafa;
+            color: #333;
+            line-height: 1.9;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 60px 20px;
+        }
+        .nav {
+            margin-bottom: 40px;
+            font-size: 0.9rem;
+        }
+        .nav a {
+            color: #666;
+            text-decoration: none;
+        }
+        .nav a:hover { color: #333; }
+        .nav span { color: #ccc; margin: 0 8px; }
+
+        .header {
+            margin-bottom: 50px;
+        }
+        .header .topic-badge {
+            display: inline-block;
+            background: #FF6B6B;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-bottom: 16px;
+        }
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #111;
+            line-height: 1.4;
+        }
+        .header .subtitle {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        /* 대화형 Q&A 스타일 */
+        .conversation {
+            margin-bottom: 50px;
+        }
+        .conversation h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: #111;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .chat {
+            margin-bottom: 32px;
+        }
+        .q {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 16px 20px;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 16px;
+            font-weight: 500;
+            color: #e65100;
+        }
+        .q::before {
+            content: 'Q. ';
+            font-weight: 700;
+        }
+        .a {
+            border-left: 4px solid #e0e0e0;
+            padding: 16px 20px;
+            margin-left: 0;
+        }
+        .a p {
+            margin-bottom: 16px;
+            color: #444;
+        }
+        .a p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* 강조 스타일 */
+        .highlight {
+            background: #e3f2fd;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #1565c0;
+            font-weight: 500;
+        }
+        .key-point {
+            background: #fff3e0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #e65100;
+            font-weight: 500;
+        }
+        .red {
+            color: #e53935;
+            font-weight: 600;
+        }
+
+        /* 비유 박스 */
+        .analogy-box {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+        .analogy-box h4 {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 12px;
+        }
+        .analogy-box .compare {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .analogy-box .item {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .analogy-box .item .icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+        .analogy-box .item .label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        .analogy-box .item .desc {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        /* 다이어그램 */
+        .diagram {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            white-space: pre;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* 핵심 정리 박스 */
+        .summary-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin: 40px 0;
+        }
+        .summary-box h3 {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+        }
+        .summary-box ul {
+            list-style: none;
+            padding: 0;
+        }
+        .summary-box li {
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+        .summary-box li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: rgba(255,255,255,0.7);
+        }
+
+        /* 비교 테이블 */
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .compare-table th, .compare-table td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .compare-table th {
+            background: #f8f8f8;
+            font-weight: 600;
+            color: #333;
+        }
+        .compare-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* 네비게이션 */
+        .page-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 60px;
+            padding-top: 30px;
+            border-top: 1px solid #e0e0e0;
+        }
+        .page-nav a {
+            color: #666;
+            text-decoration: none;
+            padding: 12px 20px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            transition: all 0.2s;
+        }
+        .page-nav a:hover {
+            border-color: #FF6B6B;
+            color: #FF6B6B;
+        }
+
+        /* 인사이트 박스 */
+        .insight-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 20px 0;
+        }
+        .insight-box.warning {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+        }
+        .insight-box h4 {
+            color: #2e7d32;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+        .insight-box.warning h4 {
+            color: #e65100;
+        }
+        .insight-box p {
+            color: #444;
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 600px) {
+            .analogy-box .compare {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="nav">
+            <a href="../../">홈</a>
+            <span>/</span>
+            <a href="../">섹션 1</a>
+            <span>/</span>
+            <span style="color: #333;">토픽 01</span>
+        </nav>
+
+        <header class="header">
+            <span class="topic-badge">섹션 1 · 토픽 01</span>
+            <h1>플라스틱 실을 녹여서 쌓으면 진짜 뭐든 만들 수 있어?</h1>
+            <p class="subtitle">적층 제조의 기본 원리 - 3D 프린터의 핵심 이해하기</p>
+        </header>
+
+        <!-- Part 1: 기본 질문 -->
+        <section class="conversation">
+            <h2>Part 1: 3D 프린터가 대체 뭐야?</h2>
+
+            <div class="chat">
+                <div class="q">일반 프린터는 종이에 글자를 찍잖아. 3D 프린터는 뭘 찍는 거야?</div>
+                <div class="a">
+                    <p>좋은 질문이야! 일반 프린터와 3D 프린터를 비교해볼게.</p>
+
+                    <div class="analogy-box">
+                        <h4>🖨️ 프린터 비교</h4>
+                        <div class="compare">
+                            <div class="item">
+                                <div class="icon">📄</div>
+                                <div class="label">일반 프린터</div>
+                                <div class="desc">종이 위에 잉크를 뿌려서<br><strong>평면(2D)</strong>에 그림을 그려</div>
+                            </div>
+                            <div class="item">
+                                <div class="icon">🧊</div>
+                                <div class="label">3D 프린터</div>
+                                <div class="desc">재료를 층층이 쌓아서<br><strong>입체(3D)</strong> 물건을 만들어</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>핵심은 <span class="highlight">"층층이 쌓는다"</span>는 거야. 이걸 영어로 <span class="key-point">적층 제조(Additive Manufacturing)</span>라고 불러.</p>
+                </div>
+            </div>
+
+            <div class="chat">
+                <div class="q">층층이 쌓는다? 무슨 말이야? 레고 쌓는 것처럼?</div>
+                <div class="a">
+                    <p>딱 맞아! 레고 비유가 완벽해.</p>
+
+                    <p>레고를 생각해봐. 블록 하나하나를 <strong>아래서부터 위로</strong> 쌓아서 집이나 자동차를 만들잖아?</p>
+
+                    <p>3D 프린터도 똑같아. 다만 레고 블록 대신 <span class="highlight">아주 얇은 플라스틱 층</span>을 쌓는 거야.</p>
+
+                    <div class="diagram">
+                    레고 쌓기:          3D 프린터:
+
+                    ┌───┐               ════════════  ← 1000번째 층 (맨 위)
+                    │   │               ════════════
+                    ├───┤               ════════════
+                    │   │               ════════════
+                    ├───┤                   ...
+                    │   │               ════════════
+                    └───┘               ════════════  ← 1번째 층 (바닥)
+
+                    블록 10개 쌓음       0.2mm 층 × 1000개 = 20cm
+                    </div>
+
+                    <p>차이점은? 레고 블록은 두껍지만, 3D 프린터의 층은 <span class="red">0.1~0.3mm</span> 정도로 엄청 얇아서 레고처럼 층이 눈에 안 보여.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 2: 왜 혁명적인가 -->
+        <section class="conversation">
+            <h2>Part 2: 이게 왜 대단한 건데?</h2>
+
+            <div class="chat">
+                <div class="q">층층이 쌓는 게 뭐가 대단해? 공장에서도 물건 만들잖아.</div>
+                <div class="a">
+                    <p>핵심을 짚었어! 기존 공장이랑 비교해볼게.</p>
+
+                    <table class="compare-table">
+                        <tr>
+                            <th></th>
+                            <th>기존 제조 (깎아내기)</th>
+                            <th>3D 프린터 (쌓아올리기)</th>
+                        </tr>
+                        <tr>
+                            <td><strong>방식</strong></td>
+                            <td>큰 덩어리에서 깎아서 만듦</td>
+                            <td>아무것도 없는 상태에서 쌓음</td>
+                        </tr>
+                        <tr>
+                            <td><strong>재료 낭비</strong></td>
+                            <td>깎아낸 부분 = 쓰레기 🗑️</td>
+                            <td>필요한 만큼만 사용 ✅</td>
+                        </tr>
+                        <tr>
+                            <td><strong>복잡한 형태</strong></td>
+                            <td>어렵거나 불가능 ❌</td>
+                            <td>층으로 쌓으면 가능 ✅</td>
+                        </tr>
+                        <tr>
+                            <td><strong>소량 생산</strong></td>
+                            <td>금형 비용 → 비쌈 💸</td>
+                            <td>파일만 있으면 OK 👍</td>
+                        </tr>
+                    </table>
+
+                    <p>비유하자면:</p>
+                    <ul>
+                        <li><strong>기존 제조</strong> = 조각가가 대리석 덩어리를 깎아서 조각상을 만드는 것</li>
+                        <li><strong>3D 프린터</strong> = 점토를 한 층씩 쌓아서 조각상을 만드는 것</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="chat">
+                <div class="q">그럼 내가 집에서 뭔가 만들 수 있다는 거야?</div>
+                <div class="a">
+                    <p><span class="red">바로 그거야!</span> 이게 3D 프린터가 혁명적인 이유야.</p>
+
+                    <div class="insight-box">
+                        <h4>💡 핵심 포인트</h4>
+                        <p>
+                            예전에는 플라스틱 부품 하나 만들려면 <strong>공장</strong>에 의뢰해야 했어.<br>
+                            금형 만드는 데만 수백만 원, 최소 주문 수량 1000개...<br><br>
+                            지금은? <strong>3D 프린터 + 컴퓨터 파일</strong>만 있으면 집에서 1개도 만들 수 있어!
+                        </p>
+                    </div>
+
+                    <p>실제로 만들 수 있는 것들:</p>
+                    <ul>
+                        <li>📱 핸드폰 거치대 (내 책상에 딱 맞게)</li>
+                        <li>🔧 깨진 부품 대체품 (리모컨 버튼, 가구 부속)</li>
+                        <li>🎨 피규어, 미니어처</li>
+                        <li>📦 정리함, 케이스 (맞춤 사이즈)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 3: 어떻게 작동하나 -->
+        <section class="conversation">
+            <h2>Part 3: 그래서 어떻게 작동하는 건데?</h2>
+
+            <div class="chat">
+                <div class="q">"플라스틱 실을 녹여서 쌓는다"고 했는데, 실이 뭐야?</div>
+                <div class="a">
+                    <p>3D 프린터에 들어가는 재료를 <span class="highlight">필라멘트(Filament)</span>라고 불러.</p>
+
+                    <p>생긴 건 낚싯줄처럼 긴 플라스틱 실이야. 릴(원통)에 감겨서 판매해.</p>
+
+                    <div class="diagram">
+                    필라멘트 = 플라스틱 실
+
+                        ┌─────────────────┐
+                        │    ◯◯◯◯◯◯◯     │  ← 1kg 릴 (2~3만원)
+                        │   ◯       ◯    │
+                        │  ◯  ~~~~  ◯   │  ← 실 두께: 1.75mm
+                        │   ◯       ◯    │
+                        │    ◯◯◯◯◯◯◯     │
+                        └─────────────────┘
+                              ↓
+                        프린터에 장착
+                              ↓
+                        200°C로 녹여서 → 노즐로 짜냄
+                    </div>
+
+                    <p>가장 흔한 재료는 <span class="key-point">PLA</span>라는 플라스틱이야. 옥수수 전분으로 만들어서 친환경이고, 냄새도 적어서 집에서 쓰기 좋아.</p>
+                </div>
+            </div>
+
+            <div class="chat">
+                <div class="q">그 실을 녹여서 어떻게 모양을 만들어?</div>
+                <div class="a">
+                    <p>글루건 써본 적 있어? 그거랑 비슷해!</p>
+
+                    <div class="analogy-box">
+                        <h4>🔧 글루건 vs 3D 프린터</h4>
+                        <div class="compare">
+                            <div class="item">
+                                <div class="icon">🔫</div>
+                                <div class="label">글루건</div>
+                                <div class="desc">글루스틱을 녹여서<br>손으로 움직이며 짜냄</div>
+                            </div>
+                            <div class="item">
+                                <div class="icon">🖨️</div>
+                                <div class="label">3D 프린터</div>
+                                <div class="desc">필라멘트를 녹여서<br><strong>컴퓨터가 정밀하게</strong> 움직임</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p>차이점은 <span class="highlight">컴퓨터가 제어한다</span>는 거야.</p>
+
+                    <p>프린터 노즐(뜨거운 끝 부분)이 X, Y, Z 방향으로 정밀하게 움직이면서, 녹은 플라스틱을 0.4mm 두께로 가느다랗게 짜내서 그림을 그려.</p>
+
+                    <div class="diagram">
+                    한 층을 그리는 과정:
+
+                    노즐 이동 경로 (위에서 본 모습)
+
+                    ┌──────────────────┐
+                    │ →→→→→→→→→→→→→↓  │
+                    │ ↓←←←←←←←←←←←←←  │
+                    │ →→→→→→→→→→→→→↓  │
+                    │ ↓←←←←←←←←←←←←←  │
+                    │ →→→→→→→→→→→→→   │
+                    └──────────────────┘
+
+                    이렇게 왔다갔다 하면서 한 층을 채움
+                    → 위로 0.2mm 올라감
+                    → 다음 층 시작
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Part 4: 한계점 -->
+        <section class="conversation">
+            <h2>Part 4: 그럼 진짜 뭐든 만들 수 있어?</h2>
+
+            <div class="chat">
+                <div class="q">플라스틱 실로 뭐든 만들 수 있다는 거야?</div>
+                <div class="a">
+                    <p>솔직히 말하면... <span class="red">아니야.</span> 몇 가지 한계가 있어.</p>
+
+                    <div class="insight-box warning">
+                        <h4>⚠️ 3D 프린터로 못 하는 것</h4>
+                        <p>
+                            <strong>1. 재료의 한계</strong><br>
+                            - 일반 보급형 = 플라스틱만 가능<br>
+                            - 금속, 유리, 고무는 특수 장비 필요<br><br>
+
+                            <strong>2. 크기의 한계</strong><br>
+                            - 프린터 베드 크기만큼만 출력 가능<br>
+                            - 보통 20×20×20cm 정도<br><br>
+
+                            <strong>3. 정밀도의 한계</strong><br>
+                            - 0.1mm 이하의 초정밀 부품은 어려움<br>
+                            - 층이 보이는 표면 질감
+                        </p>
+                    </div>
+
+                    <p>하지만! 일상에서 필요한 대부분의 것들은 만들 수 있어.</p>
+
+                    <p><span class="highlight">"100% 완벽한 만능"</span>은 아니지만, <span class="highlight">"내가 직접, 집에서, 원하는 대로"</span> 만들 수 있다는 게 핵심이야.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 핵심 정리 -->
+        <div class="summary-box">
+            <h3>📌 핵심 정리</h3>
+            <ul>
+                <li><strong>3D 프린터</strong> = 플라스틱 실(필라멘트)을 녹여서 층층이 쌓아 입체 물건을 만드는 기계</li>
+                <li><strong>적층 제조</strong> = 아래서부터 위로 한 층씩 쌓는 방식 (레고처럼!)</li>
+                <li><strong>혁명적인 이유</strong> = 공장 없이 집에서 원하는 물건을 1개부터 만들 수 있음</li>
+                <li><strong>한계</strong> = 재료(플라스틱), 크기(베드 크기), 정밀도(0.1mm)의 제약 있음</li>
+                <li><strong>핵심 원리</strong> = 글루건처럼 녹여서 짜내되, 컴퓨터가 정밀하게 제어</li>
+            </ul>
+        </div>
+
+        <!-- 다음 질문 예고 -->
+        <div class="insight-box">
+            <h4>🤔 다음 토픽 예고</h4>
+            <p>
+                "층층이 쌓는다"는 건 알겠어. 그런데...<br>
+                <strong>"종이 프린터는 잉크를 뿌리는데, 3D 프린터는 뭘 뿌려?"</strong><br>
+                → 다음 토픽에서 "압출"이라는 개념을 더 자세히 알아볼게!
+            </p>
+        </div>
+
+        <nav class="page-nav">
+            <a href="../">← 섹션 1 목록</a>
+            <a href="../topic02/">다음: 3D 프린터는 뭘 뿌려? →</a>
+        </nav>
+    </div>
+</body>
+</html>
